@@ -1,6 +1,6 @@
 <!-- LogoSlider.vue -->
 <template>
-  <div class="relative overflow-hidden bg-white py-12">
+  <div class="relative overflow-hidden bg-raised border-y border-edge py-12">
     <div class="max-w-4xl mx-auto px-4">
       <div class="w-full overflow-hidden">
         <!-- Animated Logo Container -->
@@ -9,25 +9,12 @@
             @mouseenter="pauseAnimation"
             @mouseleave="resumeAnimation"
         >
-          <!-- First set of logos -->
-          <div v-for="logo in logos" :key="logo.id" class="flex-shrink-0">
+          <!-- First set of logos, then a duplicate set for seamless scrolling -->
+          <div v-for="logo in duplicatedLogos" :key="logo.key" class="flex-shrink-0">
             <a
                 :href="logo.url"
-                class=" transition-all duration-300"
-                target="_blank"
-            >
-              <img
-                  :alt="logo.name"
-                  :src="logo.image"
-                  class="h-8 w-auto object-contain"
-              />
-            </a>
-          </div>
-          <!-- Duplicated logos for seamless scrolling -->
-          <div v-for="logo in logos" :key="`dup-${logo.id}`" class="flex-shrink-0">
-            <a
-                :href="logo.url"
-                class=" transition-all duration-300"
+                class="transition-all duration-300"
+                rel="noopener noreferrer"
                 target="_blank"
             >
               <img
@@ -44,59 +31,28 @@
 </template>
 
 <script setup>
-import {onMounted, onUnmounted} from 'vue';
+import {computed} from 'vue';
 
+// Organisation names, not translated.
 const logos = [
-  {
-    id: 1,
-    name: 'Behance',
-    image: '/icons/wawa-x.svg',
-    url: 'https://www.wawa-x.com/'
-  },
-  {
-    id: 3,
-    name: 'Apple',
-    image: '/icons/mywawa.svg',
-    url: 'https://www.mywawa.me/'
-  },
-  {
-    id: 2,
-    name: 'Google',
-    image: '/icons/Tamkang_University_logo.svg.png',
-    url: 'https://english.tku.edu.tw/'
-  },
-  {
-    id: 4,
-    name: 'Dribbble',
-    image: '/icons/blcp_power_limited_logo.jpg',
-    url: 'https://www.blcp.co.th/'
-  }
+  {id: 1, name: 'WAWA-X', image: '/icons/wawa-x.svg', url: 'https://www.wawa-x.com/'},
+  {id: 2, name: 'MYWAWA', image: '/icons/mywawa.svg', url: 'https://www.mywawa.me/'},
+  {id: 3, name: 'Tamkang University', image: '/icons/Tamkang_University_logo.svg.png', url: 'https://english.tku.edu.tw/'},
+  {id: 4, name: 'BLCP Power', image: '/icons/blcp_power_limited_logo.jpg', url: 'https://www.blcp.co.th/'}
 ];
 
-let animationPaused = false;
-let animationFrame;
+const duplicatedLogos = computed(() => [
+  ...logos.map(logo => ({...logo, key: `a-${logo.id}`})),
+  ...logos.map(logo => ({...logo, key: `b-${logo.id}`}))
+]);
 
-const pauseAnimation = () => {
+const setPlayState = (state) => {
   const slider = document.querySelector('.animate-slide');
-  slider.style.animationPlayState = 'paused';
-  animationPaused = true;
+  if (slider) slider.style.animationPlayState = state;
 };
 
-const resumeAnimation = () => {
-  const slider = document.querySelector('.animate-slide');
-  slider.style.animationPlayState = 'running';
-  animationPaused = false;
-};
-
-onMounted(() => {
-  // Optional: Add any initialization logic here
-});
-
-onUnmounted(() => {
-  if (animationFrame) {
-    cancelAnimationFrame(animationFrame);
-  }
-});
+const pauseAnimation = () => setPlayState('paused');
+const resumeAnimation = () => setPlayState('running');
 </script>
 
 <style scoped>
@@ -117,6 +73,12 @@ onUnmounted(() => {
 @media (max-width: 768px) {
   .animate-slide {
     animation-duration: 20s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide {
+    animation: none;
   }
 }
 </style>

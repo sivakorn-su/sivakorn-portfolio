@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Semantic colour tokens. Values are bare RGB triplets so Tailwind can
+ * compose them with an alpha channel (see tailwind.config.ts).
+ */
+:root {
+  --c-surface: 255 255 255;
+  --c-raised: 255 255 255;
+  --c-muted: 249 250 251;
+  --c-content: 17 24 39;
+  --c-content-muted: 75 85 99;
+  --c-content-subtle: 107 114 128;
+  --c-edge: 229 231 235;
+  --c-accent: 147 51 234;
+  --c-accent-soft: 243 232 255;
+  --c-highlight: 254 243 199;
+  --c-highlight-content: 17 24 39;
+}
+
+.dark {
+  --c-surface: 9 9 11;
+  --c-raised: 24 24 27;
+  --c-muted: 24 24 27;
+  --c-content: 244 244 245;
+  --c-content-muted: 161 161 170;
+  --c-content-subtle: 113 113 122;
+  --c-edge: 39 39 42;
+  --c-accent: 192 132 252;
+  --c-accent-soft: 59 7 100;
+  --c-highlight: 69 26 3;
+  --c-highlight-content: 253 230 138;
+}
+
+html {
+  background-color: rgb(var(--c-surface));
+}
+
+body {
+  font-family: 'Inter', 'IBM Plex Sans Thai', ui-sans-serif, system-ui, sans-serif;
+  background-color: rgb(var(--c-surface));
+  color: rgb(var(--c-content));
+}
+
+/* Thai needs a touch more line height to clear stacked vowels and tone marks. */
+html[lang^='th'] body {
+  line-height: 1.75;
+}
+
+/* Keep theme changes from flashing element by element. */
+body,
+body * {
+  transition-property: background-color, border-color;
+  transition-duration: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    transition: none;
+  }
+}

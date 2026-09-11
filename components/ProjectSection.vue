@@ -1,5 +1,4 @@
 <script setup>
-import {ref} from 'vue';
 import {useRouter} from 'vue-router';
 import {Swiper, SwiperSlide} from 'swiper/vue';
 import {Autoplay, EffectCards, Pagination} from 'swiper/modules';
@@ -8,68 +7,66 @@ import 'swiper/css/effect-cards';
 import 'swiper/css/pagination';
 
 const router = useRouter();
-const cards = ref([]);
+const localePath = useLocalePath();
 
-// Project emoji mapping
-const projectEmojis = {
-  'Meeting Transcription & Speaker Diarization System': '🎙️',
-  'Thaikk-Shop E-Commerce Platform': '🛒',
-  'Weather Report': '🌤️',
-  'Comparison of Japanese sounds using dynamic time warping': '🎌'
-};
-
+// The emoji lives on the project itself. It used to be looked up by the
+// English title, which breaks the moment the title is translated.
 const projects = [
   {
     id: 1,
-    type: 'Built in',
+    emoji: '🎙️',
+    typeKey: 'projects.builtIn',
     date: '2025',
-    title: 'Meeting Transcription & Speaker Diarization System',
+    titleKey: 'projects.meetingTranscription.title',
+    descriptionKey: 'projects.meetingTranscription.description',
     tags: ['FastAPI', 'Python', 'Whisper', 'Vue.js', 'Laravel'],
     icon: '/icons/meeting-interview-svgrepo-com.svg',
-    description: 'AI transcription platform',
     link: '/my-projects/meeting-transcription',
   },
   {
     id: 2,
-    type: 'Built in',
+    emoji: '🛒',
+    typeKey: 'projects.builtIn',
     date: '2024',
-    title: 'Thaikk-Shop E-Commerce Platform',
+    titleKey: 'projects.thaikk.title',
+    descriptionKey: 'projects.thaikk.description',
     tags: ['PHP', 'Laravel', 'Vue.js', 'MySQL'],
     icon: '/project/THAI_KK.png',
-    description: 'Production e-commerce website',
     link: 'https://www.thaikk-shop.com/',
   },
   {
     id: 3,
-    type: 'Complete at',
+    emoji: '🌤️',
+    typeKey: 'projects.completeAt',
     date: 'Sep-2022',
-    title: 'Weather Report',
+    titleKey: 'projects.weather.title',
+    descriptionKey: 'projects.weather.description',
     tags: ['ASP.Net MVC', 'Javascript', 'MSSQL', 'HTML', 'CSS'],
     icon: '/icons/blcp_power_limited_logo.jpg',
-    description: 'Project Intern',
     link: '/my-projects/weather-report',
   },
   {
     id: 4,
-    type: 'Complete at',
+    emoji: '🎌',
+    typeKey: 'projects.completeAt',
     date: 'Dec-2022',
-    title: 'Comparison of Japanese sounds using dynamic time warping',
+    titleKey: 'projects.japanese.title',
+    descriptionKey: 'projects.japanese.description',
     tags: ['Python', 'Machine Learning', 'Dynamic Time Warping'],
     icon: '/icons/japan-svgrepo-com.svg',
-    description: 'Speech research project',
     link: '/my-projects/comparison-of-japanese',
   }
 ];
 
 const navigateToProject = (link) => {
-  if (link) {
-    if (link.startsWith('http')) {
-      window.open(link, '_blank', 'noopener,noreferrer');
-      return;
-    }
+  if (!link) return;
 
-    router.push(link);
+  if (link.startsWith('http')) {
+    window.open(link, '_blank', 'noopener,noreferrer');
+    return;
   }
+
+  router.push(localePath(link));
 };
 
 const handleMouseMove = (e) => {
@@ -95,8 +92,8 @@ const handleMouseLeave = (e) => {
 
 <template>
   <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-20">
-    <h2 class="text-4xl font-bold text-center mb-12">
-      <span aria-hidden="true" class="mr-2">💼</span>My Projects
+    <h2 class="text-4xl font-bold text-center mb-12 text-content">
+      <span aria-hidden="true" class="mr-2">💼</span>{{ $t('projects.heading') }}
     </h2>
 
     <!-- Desktop View - Grid Layout -->
@@ -104,32 +101,31 @@ const handleMouseLeave = (e) => {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div v-for="project in projects"
              :key="project.id"
-             ref="cards"
-             class="project-card bg-white rounded-xl p-6 relative overflow-hidden transition-all duration-300 transform-gpu hover:ring-2 hover:ring-purple-500 shadow-lg cursor-pointer"
+             class="project-card bg-raised border border-edge rounded-xl p-6 relative overflow-hidden transition-all duration-300 transform-gpu hover:ring-2 hover:ring-accent shadow-lg cursor-pointer"
              @click="navigateToProject(project.link)"
              @mouseleave="handleMouseLeave"
              @mousemove="handleMouseMove">
 
           <div class="mb-12">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-sm text-gray-500">{{ project.type }} {{ project.date }}</span>
-              <span aria-hidden="true" class="text-2xl">{{ projectEmojis[project.title] }}</span>
+              <span class="text-sm text-content-subtle">{{ $t(project.typeKey) }} {{ project.date }}</span>
+              <span aria-hidden="true" class="text-2xl">{{ project.emoji }}</span>
             </div>
-            <h3 class="text-xl font-bold text-gray-900 mb-4">{{ project.title }}</h3>
+            <h3 class="text-xl font-bold text-content mb-4">{{ $t(project.titleKey) }}</h3>
             <div class="flex flex-wrap gap-2">
               <span v-for="tag in project.tags"
                     :key="tag"
-                    class="px-3 py-1 text-xs font-medium rounded-full bg-amber-100 text-black">
+                    class="px-3 py-1 text-xs font-medium rounded-full bg-highlight text-highlight-content">
                 {{ tag }}
               </span>
             </div>
           </div>
 
           <div class="flex items-center gap-3">
-            <img :alt="project.title" :src="project.icon" class="w-6 h-6"/>
+            <img :alt="$t(project.titleKey)" :src="project.icon" class="w-6 h-6"/>
             <div>
-              <div class="text-gray-900 font-medium">{{ project.title }}</div>
-              <div class="text-sm text-gray-500">{{ project.description }}</div>
+              <div class="text-content font-medium">{{ $t(project.titleKey) }}</div>
+              <div class="text-sm text-content-subtle">{{ $t(project.descriptionKey) }}</div>
             </div>
           </div>
         </div>
@@ -154,27 +150,28 @@ const handleMouseLeave = (e) => {
           class="mySwiper"
       >
         <SwiperSlide v-for="project in projects" :key="project.id" class="swiper-slide">
-          <div class="project-card bg-white rounded-xl p-6 h-full">
+          <div class="project-card bg-raised border border-edge rounded-xl p-6 h-full"
+               @click="navigateToProject(project.link)">
             <div class="mb-12">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-sm text-gray-500">{{ project.type }} {{ project.date }}</span>
-                <span aria-hidden="true" class="text-2xl">{{ projectEmojis[project.title] }}</span>
+                <span class="text-sm text-content-subtle">{{ $t(project.typeKey) }} {{ project.date }}</span>
+                <span aria-hidden="true" class="text-2xl">{{ project.emoji }}</span>
               </div>
-              <h3 class="text-xl font-bold text-gray-900 mb-4">{{ project.title }}</h3>
+              <h3 class="text-xl font-bold text-content mb-4">{{ $t(project.titleKey) }}</h3>
               <div class="flex flex-wrap gap-2">
                 <span v-for="tag in project.tags"
                       :key="tag"
-                      class="px-3 py-1 text-xs font-medium rounded-full bg-amber-100 text-black">
+                      class="px-3 py-1 text-xs font-medium rounded-full bg-highlight text-highlight-content">
                   {{ tag }}
                 </span>
               </div>
             </div>
 
             <div class="flex items-center gap-3">
-              <img :alt="project.title" :src="project.icon" class="w-6 h-6"/>
+              <img :alt="$t(project.titleKey)" :src="project.icon" class="w-6 h-6"/>
               <div>
-                <div class="text-gray-900 font-medium">{{ project.title }}</div>
-                <div class="text-sm text-gray-500">{{ project.description }}</div>
+                <div class="text-content font-medium">{{ $t(project.titleKey) }}</div>
+                <div class="text-sm text-content-subtle">{{ $t(project.descriptionKey) }}</div>
               </div>
             </div>
           </div>
@@ -183,9 +180,11 @@ const handleMouseLeave = (e) => {
     </div>
 
     <div class="text-center mt-12">
-      <a class="px-6 py-3 rounded-full bg-white shadow-sm hover:shadow-md transition-shadow" href="/projects">
-        + MORE PROJECTS
-      </a>
+      <NuxtLink
+          :to="localePath('/projects')"
+          class="px-6 py-3 rounded-full bg-raised border border-edge text-content shadow-sm hover:shadow-md transition-shadow inline-block">
+        {{ $t('projects.more') }}
+      </NuxtLink>
     </div>
   </section>
 </template>
@@ -212,10 +211,10 @@ const handleMouseLeave = (e) => {
 }
 
 :deep(.swiper-pagination-bullet) {
-  background-color: theme('colors.purple.500');
+  background-color: rgb(var(--c-content-subtle));
 }
 
 :deep(.swiper-pagination-bullet-active) {
-  background-color: theme('colors.purple.700');
+  background-color: rgb(var(--c-accent));
 }
 </style>

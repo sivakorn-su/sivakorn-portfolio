@@ -24,13 +24,13 @@ onMounted(() => {
 
 <template>
   <div class="justify-center items-center container mt-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto mb-20">
-    <div class="px-10 text-black">
+    <div class="px-10 text-content">
       <h1 class="name-text text-6xl md:text-9xl">Sivakorn</h1>
       <h1 class="mx-6 md:mx-10 name-text text-6xl md:text-9xl">Suttisom</h1>
-      <div class="name-text underline">Full-Stack Developer</div>
+      <div class="name-text underline">{{ $t('intro.role') }}</div>
     </div>
     <svg
-        class="circle"
+        class="circle text-amber-500 dark:text-amber-400"
         height="400"
         viewBox="0 0 400 400"
         width="400"
@@ -39,7 +39,7 @@ onMounted(() => {
       <circle
           cx="125"
           cy="125"
-          fill="orange"
+          fill="currentColor"
           r="125"
       />
     </svg>

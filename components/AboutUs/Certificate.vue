@@ -1,42 +1,32 @@
 <template>
-  <div class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto py-6 text-black">
+  <div class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto py-6 text-content">
     <!-- Main Content -->
     <div class="py-12">
-      <h1 class="text-5xl font-medium leading-tight mb-16 text-center">
-        📜 &nbsp; Certificates & Awards &nbsp; 🏆
+      <h1 class="text-4xl md:text-5xl font-medium leading-tight mb-16 text-center">
+        <span aria-hidden="true">📜</span> &nbsp; {{ $t('certificate.heading') }} &nbsp; <span aria-hidden="true">🏆</span>
       </h1>
 
       <div class="space-y-6 text-xl justify-center items-center px-5">
-        <div class="flex items-center justify-between border-b pb-4">
+        <div
+            v-for="item in certificates"
+            :key="item.issuer"
+            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-edge pb-4"
+        >
           <div class="flex items-center space-x-6">
-            <img alt="ARIT Logo" class="w-16 h-16 object-contain" src="/icons/arit.png">
+            <img :alt="`${item.issuer} logo`" :src="item.logo" class="w-16 h-16 object-contain">
             <div class="px-4">
-              <div class="font-semibold">💻 &nbsp; System Design Analyst Certificate</div>
-              <div class="text-gray-600">ARIT Company Limited</div>
+              <div class="font-semibold">
+                <span aria-hidden="true">{{ item.emoji }}</span> &nbsp; {{ $t(item.titleKey) }}
+              </div>
+              <div class="text-content-muted text-base">{{ item.issuer }}</div>
             </div>
           </div>
           <NuxtLink
-              class="text-blue-600 hover:underline"
+              :to="item.link"
+              class="text-accent hover:underline whitespace-nowrap text-base"
               target="_blank"
-              to="https://tpqi-net.tpqi.go.th/cer/print/MTMwODU2"
           >
-            🔗 &nbsp; View Certificate
-          </NuxtLink>
-        </div>
-        <div class="flex items-center justify-between border-b pb-4">
-          <div class="flex items-center space-x-4">
-            <img alt="ICDL Logo" class="w-16 h-16 object-contain" src="/icons/ICDL.svg.png">
-            <div class="px-4">
-              <div class="font-semibold">📱 &nbsp; Application Essentials</div>
-              <div class="text-gray-600">ICDL</div>
-            </div>
-          </div>
-          <NuxtLink
-              class="text-blue-600 hover:underline"
-              target="_blank"
-              to="https://profile.icdlasia.org/fa3cc120-7a61-4b21-817c-af74b2f4a850"
-          >
-            🔗 &nbsp; View Certificate
+            <span aria-hidden="true">🔗</span> &nbsp; {{ $t('certificate.view') }}
           </NuxtLink>
         </div>
       </div>
@@ -45,5 +35,21 @@
 </template>
 
 <script lang="ts" setup>
-// No additional logic needed for this component
+// Issuer names are proper nouns and stay as-is in both locales.
+const certificates = [
+  {
+    titleKey: 'certificate.systemDesign',
+    issuer: 'ARIT Company Limited',
+    logo: '/icons/arit.png',
+    emoji: '💻',
+    link: 'https://tpqi-net.tpqi.go.th/cer/print/MTMwODU2'
+  },
+  {
+    titleKey: 'certificate.applicationEssentials',
+    issuer: 'ICDL',
+    logo: '/icons/ICDL.svg.png',
+    emoji: '📱',
+    link: 'https://profile.icdlasia.org/fa3cc120-7a61-4b21-817c-af74b2f4a850'
+  }
+]
 </script>

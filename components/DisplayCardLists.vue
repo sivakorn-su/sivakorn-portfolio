@@ -7,67 +7,24 @@ import 'swiper/css/pagination';
 import {Autoplay, EffectCards, Pagination} from 'swiper/modules';
 import {Swiper, SwiperSlide} from "swiper/vue";
 
-// Define props and data if needed
 const swiperModules = [Pagination, EffectCards, Autoplay];
 
-// Images data for better maintainability
-const hobby = [
-  {
-    src: '/hobby/hobby1.jpg',
-    alt: 'user-dashboard',
-  },
-  {
-    src: '/hobby/hobby2.jpg',
-    alt: 'user-booking',
-  },
-  {
-    src: '/hobby/hobby3.jpg',
-    alt: 'calendar',
-  },
-  {
-    src: '/hobby/hobby4.jpg',
-    alt: 'calendar',
-  },
-  {
-    src: '/hobby/hobby5.jpg',
-    alt: 'calendar',
-  }
-];
-const hobby2 = [
-  {
-    src: '/hobby/hobby6.jpg',
-    alt: 'user-dashboard',
-  },
-  {
-    src: '/hobby/hobby7.jpg',
-    alt: 'user-booking',
-  },
-  {
-    src: '/hobby/hobby8.jpg',
-    alt: 'calendar',
-  },
-  {
-    src: '/hobby/hobby9.jpg',
-    alt: 'calendar',
-  }
-  ,
-  {
-    src: '/hobby/hobby10.jpg',
-    alt: 'calendar',
-  }
-];
+// Decorative photos; the alt text is generated from the heading rather than
+// describing unrelated screens, which is what the old hardcoded values did.
+const hobby = ['/hobby/hobby1.jpg', '/hobby/hobby2.jpg', '/hobby/hobby3.jpg', '/hobby/hobby4.jpg', '/hobby/hobby5.jpg'];
+const hobby2 = ['/hobby/hobby6.jpg', '/hobby/hobby7.jpg', '/hobby/hobby8.jpg', '/hobby/hobby9.jpg', '/hobby/hobby10.jpg'];
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto px-6 text-black justify-center items-center">
+  <div class="max-w-7xl mx-auto px-6 text-content justify-center items-center">
     <div class="py-16">
       <!-- Header Section with Animated Emojis -->
-      <h1 class="text-5xl font-medium leading-tight mb-12 text-center animate-bounce">
-        🎨 My Creative Hobbies 🎯
+      <h1 class="text-4xl md:text-5xl font-medium leading-tight mb-12 text-center animate-bounce">
+        <span aria-hidden="true">🎨</span> {{ $t('hobbies.heading') }} <span aria-hidden="true">🎯</span>
       </h1>
 
       <!-- Carousel Container with improved spacing -->
-      <div class="flex flex-col md:flex-row justify-center items-center gap-8 ml-20 px-4 md:px-10">
+      <div class="flex flex-col md:flex-row justify-center items-center gap-8 px-4 md:px-10">
         <!-- First Swiper -->
         <div class="w-full md:w-1/2 max-w-sm">
           <Swiper
@@ -79,20 +36,18 @@ const hobby2 = [
               :effect="'cards'"
               :grab-cursor="true"
               :modules="swiperModules"
-              :width="280"
               class="mySwiper"
           >
             <SwiperSlide
-                v-for="(image, index) in hobby"
+                v-for="(src, index) in hobby"
                 :key="index"
                 class="swiper-slide relative"
             >
               <img
-                  :alt="image.alt"
-                  :src="image.src"
+                  :alt="$t('hobbies.heading')"
+                  :src="src"
                   class="w-full h-full object-cover rounded-lg shadow-lg"
               >
-              <span class="absolute top-2 right-2 text-2xl" v-text="image.emoji"></span>
             </SwiperSlide>
           </Swiper>
         </div>
@@ -108,17 +63,16 @@ const hobby2 = [
               :effect="'cards'"
               :grab-cursor="true"
               :modules="swiperModules"
-              :width="280"
               class="mySwiper"
           >
             <SwiperSlide
-                v-for="(image, index) in hobby2"
+                v-for="(src, index) in hobby2"
                 :key="index"
                 class="swiper-slide relative"
             >
               <img
-                  :alt="image.alt"
-                  :src="image.src"
+                  :alt="$t('hobbies.heading')"
+                  :src="src"
                   class="w-full h-full object-cover rounded-lg shadow-lg"
               >
             </SwiperSlide>
@@ -140,5 +94,11 @@ const hobby2 = [
 
 .swiper-slide:hover {
   transform: scale(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bounce {
+    animation: none;
+  }
 }
 </style>

@@ -2,7 +2,7 @@
   <div>
     <div
         v-if="isLoading"
-        class="loading-overlay"
+        class="loading-overlay bg-surface"
     >
       <intro></intro>
     </div>
@@ -22,7 +22,15 @@
 
 <script setup>
 import Certificate from "~/components/AboutUs/Certificate.vue";
-import GithubContribution from "~/components/GithubContribution.vue";
+
+const {t} = useI18n();
+
+useSeoMeta({
+  title: () => t('seo.home.title'),
+  description: () => t('seo.home.description'),
+  ogTitle: () => t('seo.home.title'),
+  ogDescription: () => t('seo.home.description')
+});
 
 const isLoading = ref(false);
 

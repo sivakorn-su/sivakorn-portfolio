@@ -1,4 +1,15 @@
 <script lang="ts" setup>
+const {tm, rt} = useI18n()
+
+const objectiveEmojis = ['🌍', '🏥', '📱']
+const techEmojis = ['🎨', '💅', '⚡', '🔷', '💾']
+
+const objectives = computed(() =>
+    (tm('detail.weather.objectives') as unknown[]).map(entry => rt(entry as string))
+)
+const tech = computed(() =>
+    (tm('detail.weather.tech') as unknown[]).map(entry => rt(entry as string))
+)
 </script>
 
 <template>
@@ -6,59 +17,35 @@
     <img alt="BLCP" class="w-full mb-10" src="/my-project/BLCP.png">
 
     <div class="py-12">
-      <h1 class="text-3xl font-bold text-indigo-800 mb-8">
-        <span class="heading-emoji">🌦️</span> Weather Report (Project with BLCP Co.Ltd)
+      <h1 class="text-3xl font-bold text-accent mb-8">
+        <span aria-hidden="true" class="heading-emoji">🌦️</span> {{ $t('detail.weather.title') }}
       </h1>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Why develop application -->
-        <div class="bg-white p-6 rounded-lg shadow-md">
-          <h2 class="text-2xl font-semibold mb-6">
-            <span class="heading-emoji">🎯</span> Key Objectives
+        <div class="bg-raised border border-edge p-6 rounded-lg shadow-md">
+          <h2 class="text-2xl font-semibold mb-6 text-content">
+            <span aria-hidden="true" class="heading-emoji">🎯</span> {{ $t('detail.weather.objectivesTitle') }}
           </h2>
           <ul class="space-y-4">
-            <li class="flex items-start hover:bg-gray-50 p-2 rounded-md">
-              <div class="emoji-wrapper">🌍</div>
-              <p class="flex-1">According to environmental laws, company employees are aware of the standards for air
-                quality in the neighborhoods where they reside.</p>
-            </li>
-            <li class="flex items-start hover:bg-gray-50 p-2 rounded-md">
-              <div class="emoji-wrapper">🏥</div>
-              <p class="flex-1">Follow the proper guidelines based on the health recommendations in varied climatic
-                situations.</p>
-            </li>
-            <li class="flex items-start hover:bg-gray-50 p-2 rounded-md">
-              <div class="emoji-wrapper">📱</div>
-              <p class="flex-1">Easy and convenient to get information on every device.</p>
+            <li v-for="(objective, index) in objectives" :key="index"
+                class="flex items-start hover:bg-muted p-2 rounded-md">
+              <div aria-hidden="true" class="emoji-wrapper">{{ objectiveEmojis[index] }}</div>
+              <p class="flex-1 text-content-muted">{{ objective }}</p>
             </li>
           </ul>
         </div>
 
         <!-- Right Column: Tech Stack -->
-        <div class="bg-white p-6 rounded-lg shadow-md">
-          <h2 class="text-2xl font-semibold mb-6">
-            <span class="heading-emoji">⚙️</span> Tech Stack
+        <div class="bg-raised border border-edge p-6 rounded-lg shadow-md">
+          <h2 class="text-2xl font-semibold mb-6 text-content">
+            <span aria-hidden="true" class="heading-emoji">⚙️</span> {{ $t('detail.techStack') }}
           </h2>
           <ul class="space-y-4">
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md">
-              <div class="emoji-wrapper">🎨</div>
-              <p class="flex-1">HTML - Structure</p>
-            </li>
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md">
-              <div class="emoji-wrapper">💅</div>
-              <p class="flex-1">CSS - Styling</p>
-            </li>
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md">
-              <div class="emoji-wrapper">⚡</div>
-              <p class="flex-1">JavaScript - Functionality</p>
-            </li>
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md">
-              <div class="emoji-wrapper">🔷</div>
-              <p class="flex-1">ASP.Net MVC - Backend Framework</p>
-            </li>
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md">
-              <div class="emoji-wrapper">💾</div>
-              <p class="flex-1">MSSQL - Database</p>
+            <li v-for="(item, index) in tech" :key="index"
+                class="flex items-center hover:bg-muted p-2 rounded-md">
+              <div aria-hidden="true" class="emoji-wrapper">{{ techEmojis[index] }}</div>
+              <p class="flex-1 text-content-muted">{{ item }}</p>
             </li>
           </ul>
         </div>
@@ -81,11 +68,6 @@
 .heading-emoji {
   display: inline-block;
   margin-right: 0.5rem;
-}
-
-.flex:hover {
-  transform: translateX(5px);
-  transition: transform 0.3s ease;
 }
 
 h1, h2 {

@@ -1,0 +1,272 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About My Self",
+    "projects": "Projects",
+    "brand": "Sivakorn Suttisom"
+  },
+  "a11y": {
+    "switchLanguage": "Switch language",
+    "switchTheme": "Switch theme",
+    "profilePhoto": "Portrait of Sivakorn Suttisom",
+    "openChat": "Open chat assistant"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "intro": {
+    "role": "Full-Stack Developer"
+  },
+  "hero": {
+    "greeting": "Hi, I'm Note",
+    "bio": "I'm a Full-Stack Developer with over 2 years of professional experience delivering production-grade web applications across backend and frontend systems. My work spans .NET, FastAPI, Next.js, Svelte, Laravel, and Vue.js, with recent focus on AI-powered products including chatbot platforms, image generation tools, API gateways, and meeting transcription services.",
+    "location": "Thailand",
+    "available": "Available for new projects"
+  },
+  "myself": {
+    "name": "My name is Sivakorn Suttisom",
+    "nickname": "but you can call me Note",
+    "roleLine": "Full-Stack Developer | Thailand",
+    "bio": "I build production-grade web applications across backend and frontend systems using .NET, FastAPI, Next.js, Svelte, Laravel, and Vue.js. My recent work includes AI chatbot platforms, image generation tools, API gateways, and speech transcription services.",
+    "education": "I graduated from Kasetsart University Sriracha Campus, B.Sc. in Information Technology, achieving a GPA of 3.52."
+  },
+  "stack": {
+    "heading": "Main Stacks",
+    "languages": "Languages",
+    "frameworks": "Frameworks & Libraries",
+    "databases": "Databases",
+    "tools": "Tools & Platforms"
+  },
+  "experience": {
+    "heading": "Experience",
+    "zenith": {
+      "role": "Software Developer",
+      "location": "Thailand",
+      "period": "April 2025 - Present",
+      "highlights": [
+        "Full-stack development across .NET, FastAPI, Next.js, and Svelte applications.",
+        "Designed an AI chatbot platform for up to 1,000 concurrent users with image generation, credit-based usage, Agentic AI, and function calling.",
+        "Built API gateway, HR management, researcher management, and meeting transcription systems for production use."
+      ]
+    },
+    "wawa": {
+      "role": "Backend Software Engineer (PHP Laravel)",
+      "location": "Thailand",
+      "period": "May 2023 - February 2025",
+      "highlights": [
+        "Developed and maintained Laravel applications with MySQL and PostgreSQL.",
+        "Designed RESTful APIs and supported frontend delivery with Vue.js and Nuxt.js.",
+        "Worked directly with clients and cross-functional teams to turn requirements into shipped software."
+      ]
+    },
+    "tamkang": {
+      "role": "Cooperative Education Student (Internship)",
+      "location": "Tamsui, Taiwan",
+      "period": "October - December 2022",
+      "highlights": [
+        "Researched speech recognition and Dynamic Time Warping for dynamic sound detection using Python.",
+        "Applied machine learning techniques to analyze Japanese pronunciation from Taiwanese speakers."
+      ]
+    },
+    "blcp": {
+      "role": "Full Stack Developer Intern (.NET)",
+      "location": "Rayong, Thailand",
+      "period": "May - September 2022",
+      "highlights": [
+        "Built and deployed an internal ASP.NET MVC and MSSQL web application.",
+        "Fixed bugs, handled user feedback, and performed test cases for internal and contractor-built applications."
+      ]
+    }
+  },
+  "certificate": {
+    "heading": "Certificates & Awards",
+    "view": "View Certificate",
+    "systemDesign": "System Design Analyst Certificate",
+    "applicationEssentials": "Application Essentials"
+  },
+  "hobbies": {
+    "heading": "My Creative Hobbies"
+  },
+  "projects": {
+    "heading": "My Projects",
+    "more": "+ MORE PROJECTS",
+    "builtIn": "Built in",
+    "completeAt": "Complete at",
+    "meetingTranscription": {
+      "title": "Meeting Transcription & Speaker Diarization System",
+      "description": "AI transcription platform"
+    },
+    "thaikk": {
+      "title": "Thaikk-Shop E-Commerce Platform",
+      "description": "Production e-commerce website"
+    },
+    "weather": {
+      "title": "Weather Report",
+      "description": "Project Intern"
+    },
+    "japanese": {
+      "title": "Comparison of Japanese sounds using dynamic time warping",
+      "description": "Speech research project"
+    }
+  },
+  "projectList": {
+    "view": "View Project",
+    "meetingTranscription": {
+      "label": "Meeting Transcription",
+      "description": "AI transcription and speaker diarization system"
+    },
+    "thaikk": {
+      "label": "THAI_KK",
+      "description": "Laravel and Vue.js e-commerce platform"
+    },
+    "mywawa": {
+      "label": "MYWAWA",
+      "description": "E-commerce website"
+    },
+    "wawax": {
+      "label": "WAWA-X",
+      "description": "Software house"
+    },
+    "wawaProvince": {
+      "label": "Wawa Province",
+      "description": "E-commerce website for FTI"
+    },
+    "tcrss": {
+      "label": "TCRSS",
+      "description": "Informative website"
+    }
+  },
+  "detail": {
+    "techStack": "Tech Stack",
+    "transcription": {
+      "stack": "FastAPI · Python · Whisper · Vue.js · Laravel",
+      "title": "Meeting Transcription & Speaker Diarization System",
+      "summary": "A full-stack meeting transcription platform that processes audio and video recordings, identifies individual speakers, and returns structured speaker-labeled transcripts with timestamps.",
+      "coreTitle": "Core Responsibilities",
+      "core": [
+        "Built asynchronous FastAPI pipelines for uploads, transcription, diarization, and results.",
+        "Integrated OpenAI Whisper and WeSpeaker-based speaker classification.",
+        "Added overlap detection and branching logic for simultaneous speech segments."
+      ],
+      "deliveryTitle": "Delivery",
+      "delivery": [
+        "Improved transcript quality with an LLM-powered spell correction pipeline using Together AI API.",
+        "Containerized the application with Docker and deployed it on Hugging Face Spaces.",
+        "Built the user interface with Laravel and Vue.js."
+      ]
+    },
+    "weather": {
+      "title": "Weather Report (Project with BLCP Co.Ltd)",
+      "objectivesTitle": "Key Objectives",
+      "objectives": [
+        "According to environmental laws, company employees are aware of the standards for air quality in the neighborhoods where they reside.",
+        "Follow the proper guidelines based on the health recommendations in varied climatic situations.",
+        "Easy and convenient to get information on every device."
+      ],
+      "tech": [
+        "HTML - Structure",
+        "CSS - Styling",
+        "JavaScript - Functionality",
+        "ASP.Net MVC - Backend Framework",
+        "MSSQL - Database"
+      ]
+    },
+    "meetingRoom": {
+      "title": "Meeting Room Booking System",
+      "benefitsTitle": "Key Benefits",
+      "benefits": [
+        "Streamlined transaction process for efficiency",
+        "Eliminate booking conflicts and redundancies",
+        "Quick and easy booking during peak hours"
+      ],
+      "tech": [
+        "HTML - Structure",
+        "Tailwind CSS - Styling",
+        "JavaScript - Functionality",
+        "PHP - Backend",
+        "MSSQL - Database"
+      ],
+      "adminTitle": "Admin Dashboard",
+      "adminRespTitle": "Admin Responsibilities",
+      "adminResp": [
+        "Monitor Dashboard Analytics",
+        "User Management",
+        "Booking Management",
+        "Equipment Management",
+        "Calendar Overview"
+      ],
+      "userTitle": "User Dashboard",
+      "userFeaturesTitle": "User Features",
+      "userFeatures": [
+        "View Calendar Bookings",
+        "Manage Personal Profile",
+        "Create New Bookings",
+        "Equipment Reservation"
+      ]
+    },
+    "japanese": {
+      "title": "Comparison of Japanese Sounds Using Dynamic Time Warping",
+      "purposeTitle": "Project Purpose",
+      "purpose": "This app compares sound patterns and measures their similarity, designed for students who want to practice Japanese pronunciation against native speaker references.",
+      "tech": [
+        "Python - Core analysis engine",
+        "Dataset: JVS_ver1 - Japanese voice samples",
+        "Vosk-model-ja-0.22 - Speech recognition toolkit",
+        "Praat - Audio analysis program"
+      ],
+      "workflow": "Workflow",
+      "speechAnalysis": "Speech Analysis",
+      "dataset": "Dataset: JVS_ver1",
+      "speechRecognition": "Speech Recognition",
+      "speechRecognitionDesc": "Using vosk-model-ja-0.22, a specialized toolkit for Japanese speech recognition and analysis.",
+      "intensityPitch": "Intensity & Pitch Conversion",
+      "speakerComparison": "Speaker Comparison",
+      "speakerComparisonDesc": "Visual representation of speech patterns between male and female speakers.",
+      "dtw": "Dynamic Time Warping",
+      "dtwDesc": "Dynamic Time Warping is a sophisticated algorithm that measures similarity between time-dependent sequences. It calculates the optimal alignment between two series by stretching or compressing segments to accommodate variations in speed, making it ideal for comparing speech patterns regardless of speaking rate.",
+      "heatmap": "Speaker Similarity Heatmap",
+      "results": "Comparison Results",
+      "resultsDesc": "The final analysis shows quantifiable similarities and differences between speakers, providing valuable feedback for pronunciation practice."
+    }
+  },
+  "chat": {
+    "you": "You",
+    "assistant": "Note by Gemini",
+    "placeholder": "Type a message...",
+    "send": "Send",
+    "greeting": "How can I assist you today?",
+    "error": "Response error: "
+  },
+  "seo": {
+    "home": {
+      "title": "Sivakorn Suttisom - Full-Stack Developer",
+      "description": "Portfolio of Sivakorn Suttisom, a Full-Stack Developer from Thailand working with .NET, FastAPI, Laravel, Vue.js, and AI-powered products."
+    },
+    "about": {
+      "title": "About Me - Sivakorn Suttisom",
+      "description": "Experience, certificates, and background of Sivakorn Suttisom, a Full-Stack Developer from Thailand."
+    },
+    "projects": {
+      "title": "Projects - Sivakorn Suttisom",
+      "description": "Selected web and AI projects built by Sivakorn Suttisom."
+    },
+    "transcription": {
+      "title": "Meeting Transcription System - Sivakorn Suttisom",
+      "description": "A FastAPI and Whisper meeting transcription platform with speaker diarization."
+    },
+    "weather": {
+      "title": "Weather Report - Sivakorn Suttisom",
+      "description": "An ASP.NET MVC air quality and weather reporting application built during an internship at BLCP Power."
+    },
+    "meetingRoom": {
+      "title": "Meeting Room Booking System - Sivakorn Suttisom",
+      "description": "A meeting room booking system with admin and user dashboards."
+    },
+    "japanese": {
+      "title": "Japanese Sound Comparison - Sivakorn Suttisom",
+      "description": "Comparing Japanese pronunciation using Dynamic Time Warping and speech analysis in Python."
+    }
+  }
+}

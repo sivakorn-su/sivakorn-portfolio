@@ -2,185 +2,92 @@
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
-import {Autoplay, EffectCards, Pagination} from 'swiper/modules';
 
-const swiperModules = [Pagination, EffectCards, Autoplay];
+const {t, tm, rt} = useI18n()
 
-const userDashboardImages = [
+const techEmojis = ['🐍', '🎙️', '🔊', '📊']
+
+const tech = computed(() =>
+    (tm('detail.japanese.tech') as unknown[]).map(entry => rt(entry as string))
+)
+
+// Image-led sections share one shape, so they are driven from a list.
+const sections = [
+  {emoji: '⏱️', titleKey: 'detail.japanese.workflow', image: '/my-project/workflow.png'},
+  {emoji: '🔍', titleKey: 'detail.japanese.speechAnalysis', image: '/my-project/transform-data.png'},
+  {emoji: '💾', titleKey: 'detail.japanese.dataset', image: '/my-project/dataset.png'},
   {
-    src: '/my-project/user-dashbord.png',
-    alt: 'user-dashboard'
+    emoji: '🗣️',
+    titleKey: 'detail.japanese.speechRecognition',
+    image: '/my-project/DataPrediction.png',
+    bodyKey: 'detail.japanese.speechRecognitionDesc'
   },
+  {emoji: '📈', titleKey: 'detail.japanese.intensityPitch', image: '/my-project/ConvertToIntensityAndPitch.png'},
   {
-    src: '/my-project/user-booking.png',
-    alt: 'user-booking'
+    emoji: '🔊',
+    titleKey: 'detail.japanese.speakerComparison',
+    image: '/my-project/compear.png',
+    bodyKey: 'detail.japanese.speakerComparisonDesc'
   },
-  {
-    src: '/my-project/calendar.png',
-    alt: 'calendar'
-  }
-];
+  {emoji: '🔄', titleKey: 'detail.japanese.dtw', image: '/my-project/dtw.png', bodyKey: 'detail.japanese.dtwDesc'},
+  {emoji: '🌡️', titleKey: 'detail.japanese.heatmap', image: '/my-project/heatmap.png'},
+  {emoji: '🏁', titleKey: 'detail.japanese.results', image: '/my-project/Result.png', bodyKey: 'detail.japanese.resultsDesc'}
+]
 </script>
 
 <template>
   <div class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto my-auto py-4 sm:py-6 lg:py-24">
-    <img alt="Japanese DTW Project Header" class="w-full mb-10 rounded-lg shadow-lg" src="/my-project/dtw.png">
+    <img :alt="t('detail.japanese.title')" class="w-full mb-10 rounded-lg shadow-lg" src="/my-project/dtw.png">
 
     <!-- Main Features Section -->
     <section class="py-12">
-      <h1 class="text-3xl font-bold text-indigo-800 mb-8 flex items-center">
+      <h1 class="text-3xl font-bold text-accent mb-8 flex items-center">
         <span aria-hidden="true" class="heading-emoji flex items-center justify-center">🎌</span>
-        <span>Comparison of Japanese Sounds Using Dynamic Time Warping</span>
+        <span>{{ $t('detail.japanese.title') }}</span>
       </h1>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Project Purpose -->
-        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
-          <h2 class="text-2xl font-semibold mb-6 flex items-center">
+        <div class="bg-raised border border-edge p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+          <h2 class="text-2xl font-semibold mb-6 flex items-center text-content">
             <span aria-hidden="true" class="heading-emoji flex items-center justify-center">🎯</span>
-            <span>Project Purpose</span>
+            <span>{{ $t('detail.japanese.purposeTitle') }}</span>
           </h2>
           <ul class="space-y-4">
-            <li class="flex items-start hover:bg-gray-50 p-2 rounded-md transition-all">
+            <li class="flex items-start hover:bg-muted p-2 rounded-md transition-all">
               <div aria-hidden="true" class="emoji-wrapper flex items-center justify-center">⚡</div>
-              <p class="flex-1">
-                This app compares sound patterns and measures their similarity,
-                designed for students who want to practice Japanese pronunciation
-                against native speaker references.
-              </p>
+              <p class="flex-1 text-content-muted">{{ $t('detail.japanese.purpose') }}</p>
             </li>
           </ul>
         </div>
 
         <!-- Right Column: Technologies -->
-        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
-          <h2 class="text-2xl font-semibold mb-6 flex items-center">
+        <div class="bg-raised border border-edge p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+          <h2 class="text-2xl font-semibold mb-6 flex items-center text-content">
             <span aria-hidden="true" class="heading-emoji flex items-center justify-center">⚙️</span>
-            <span>Tech Stack</span>
+            <span>{{ $t('detail.techStack') }}</span>
           </h2>
           <ul class="space-y-4">
-            <li class="feature-item">
-              <div aria-hidden="true" class="emoji-wrapper flex items-center justify-center">🐍</div>
-              <p class="flex-1">Python - Core analysis engine</p>
-            </li>
-            <li class="feature-item">
-              <div aria-hidden="true" class="emoji-wrapper flex items-center justify-center">🎙️</div>
-              <p class="flex-1">Dataset: JVS_ver1 - Japanese voice samples</p>
-            </li>
-            <li class="feature-item">
-              <div aria-hidden="true" class="emoji-wrapper flex items-center justify-center">🔊</div>
-              <p class="flex-1">Vosk-model-ja-0.22 - Speech recognition toolkit</p>
-            </li>
-            <li class="feature-item">
-              <div aria-hidden="true" class="emoji-wrapper flex items-center justify-center">📊</div>
-              <p class="flex-1">Praat - Audio analysis program</p>
+            <li v-for="(item, index) in tech" :key="index" class="feature-item">
+              <div aria-hidden="true" class="emoji-wrapper flex items-center justify-center">{{ techEmojis[index] }}</div>
+              <p class="flex-1 text-content-muted">{{ item }}</p>
             </li>
           </ul>
         </div>
       </div>
 
-      <!-- Workflow Section -->
-      <section class="bg-white p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow">
-        <h2 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center">
-          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">⏱️</span>
-          <span>Workflow</span>
+      <section
+          v-for="section in sections"
+          :key="section.titleKey"
+          class="bg-raised border border-edge p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow"
+      >
+        <h2 class="text-3xl font-bold text-accent mb-6 flex items-center">
+          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">{{ section.emoji }}</span>
+          <span>{{ $t(section.titleKey) }}</span>
         </h2>
-        <img alt="Project Workflow Diagram" class="w-full rounded-lg shadow-md py-6"
-             src="/my-project/workflow.png">
-      </section>
-
-      <!-- Speech Analysis Section -->
-      <section class="bg-white p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow">
-        <h2 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center">
-          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">🔍</span>
-          <span>Speech Analysis</span>
-        </h2>
-        <img alt="Speech Data Transformation" class="w-full rounded-lg shadow-md mb-6"
-             src="/my-project/transform-data.png">
-      </section>
-
-      <!-- Dataset Section -->
-      <section class="bg-white p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow">
-        <h2 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center">
-          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">💾</span>
-          <span>Dataset: JVS_ver1</span>
-        </h2>
-        <img alt="JVS Dataset Overview" class="w-full rounded-lg shadow-md mb-6"
-             src="/my-project/dataset.png">
-      </section>
-
-      <!-- Voice Recognition Section -->
-      <section class="bg-white p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow">
-        <h2 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center">
-          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">🗣️</span>
-          <span>Speech Recognition</span>
-        </h2>
-        <img alt="Vosk Model Speech Recognition" class="w-full rounded-lg shadow-md mb-6"
-             src="/my-project/DataPrediction.png">
-        <p class="text-gray-700">
-          Using vosk-model-ja-0.22, a specialized toolkit for Japanese speech recognition and analysis.
-        </p>
-      </section>
-
-      <!-- Data Transformation Section -->
-      <section class="bg-white p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow">
-        <h2 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center">
-          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">📈</span>
-          <span>Intensity & Pitch Conversion</span>
-        </h2>
-        <img alt="Audio to Intensity and Pitch Transformation" class="w-full rounded-lg shadow-md mb-6"
-             src="/my-project/ConvertToIntensityAndPitch.png">
-      </section>
-
-      <!-- Speaker Comparison Section -->
-      <section class="bg-white p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow">
-        <h2 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center">
-          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">🔊</span>
-          <span>Speaker Comparison</span>
-        </h2>
-        <img alt="Male and Female Speaker Comparison" class="w-full rounded-lg shadow-md mb-6"
-             src="/my-project/compear.png">
-        <p class="text-gray-700">
-          Visual representation of speech patterns between male and female speakers.
-        </p>
-      </section>
-
-      <!-- DTW Explanation Section -->
-      <section class="bg-white p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow">
-        <h2 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center">
-          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">🔄</span>
-          <span>Dynamic Time Warping</span>
-        </h2>
-        <img alt="Dynamic Time Warping Visualization" class="w-full rounded-lg shadow-md mb-6"
-             src="/my-project/dtw.png">
-        <p class="text-gray-700 leading-relaxed">
-          Dynamic Time Warping is a sophisticated algorithm that measures similarity between time-dependent sequences.
-          It calculates the optimal alignment between two series by stretching or compressing segments to accommodate
-          variations in speed, making it ideal for comparing speech patterns regardless of speaking rate.
-        </p>
-      </section>
-
-      <!-- Heatmap Comparison Section -->
-      <section class="bg-white p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow">
-        <h2 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center">
-          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">🌡️</span>
-          <span>Speaker Similarity Heatmap</span>
-        </h2>
-        <img alt="Speaker Comparison Heatmap" class="w-full rounded-lg shadow-md mb-6"
-             src="/my-project/heatmap.png">
-      </section>
-
-      <!-- Results Section -->
-      <section class="bg-white p-6 rounded-lg mt-8 shadow-md hover:shadow-lg transition-shadow">
-        <h2 class="text-3xl font-bold text-indigo-800 mb-6 flex items-center">
-          <span aria-hidden="true" class="heading-emoji flex items-center justify-center">🏁</span>
-          <span>Comparison Results</span>
-        </h2>
-        <img alt="Final Comparison Results" class="w-full rounded-lg shadow-md mb-6"
-             src="/my-project/Result.png">
-        <p class="text-gray-700 leading-relaxed">
-          The final analysis shows quantifiable similarities and differences between speakers,
-          providing valuable feedback for pronunciation practice.
+        <img :alt="t(section.titleKey)" :src="section.image" class="w-full rounded-lg shadow-md mb-6">
+        <p v-if="section.bodyKey" class="text-content-muted leading-relaxed">
+          {{ $t(section.bodyKey) }}
         </p>
       </section>
     </section>
@@ -215,7 +122,7 @@ const userDashboardImages = [
 }
 
 .feature-item:hover {
-  background-color: #f3f4f6;
+  background-color: rgb(var(--c-muted));
   transform: translateX(5px);
 }
 
@@ -229,5 +136,12 @@ section {
 
 section:hover {
   transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-item:hover,
+  section:hover {
+    transform: none;
+  }
 }
 </style>

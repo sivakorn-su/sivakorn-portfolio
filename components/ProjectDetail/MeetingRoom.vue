@@ -1,89 +1,69 @@
 <script lang="ts" setup>
-// Import Swiper Vue components
 import {Swiper, SwiperSlide} from 'swiper/vue';
-// Import Swiper styles
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
-// Import required Swiper modules
 import {Autoplay, EffectCards, Pagination} from 'swiper/modules';
 
-// Define props and data if needed
+const {t, tm, rt} = useI18n()
+
 const swiperModules = [Pagination, EffectCards, Autoplay];
 
-// Images data for better maintainability
 const userDashboardImages = [
-  {
-    src: '/my-project/user-dashbord.png',
-    alt: 'user-dashboard'
-  },
-  {
-    src: '/my-project/user-booking.png',
-    alt: 'user-booking'
-  },
-  {
-    src: '/my-project/calendar.png',
-    alt: 'calendar'
-  }
+  '/my-project/user-dashbord.png',
+  '/my-project/user-booking.png',
+  '/my-project/calendar.png'
 ];
+
+const benefitEmojis = ['⚡', '🎯', '⚡']
+const techEmojis = ['🎨', '💅', '⚡', '🛠️', '💾']
+const adminEmojis = ['📊', '👥', '📅', '🔧', '📆']
+const userEmojis = ['📅', '👤', '📝', '🔧']
+
+const list = (key: string) => computed(() =>
+    (tm(key) as unknown[]).map(entry => rt(entry as string))
+)
+
+const benefits = list('detail.meetingRoom.benefits')
+const tech = list('detail.meetingRoom.tech')
+const adminResp = list('detail.meetingRoom.adminResp')
+const userFeatures = list('detail.meetingRoom.userFeatures')
 </script>
 
 <template>
   <div class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto my-auto py-4 sm:py-6 lg:py-24">
-    <img alt="meeting-room" class="w-full mb-10 rounded-lg" src="/my-project/meeting-room.png">
+    <img :alt="t('detail.meetingRoom.title')" class="w-full mb-10 rounded-lg" src="/my-project/meeting-room.png">
 
     <!-- Main Features Section -->
     <section class="py-12">
-      <h1 class="text-3xl font-bold text-indigo-800 mb-8">
-        <span aria-hidden="true" class="heading-emoji">🏢</span> Meeting Room Booking System
+      <h1 class="text-3xl font-bold text-accent mb-8">
+        <span aria-hidden="true" class="heading-emoji">🏢</span> {{ $t('detail.meetingRoom.title') }}
       </h1>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Why develop application -->
-        <div class="bg-white p-6 rounded-lg shadow-md">
-          <h2 class="text-2xl font-semibold mb-6">
-            <span aria-hidden="true" class="heading-emoji">🎯</span> Key Benefits
+        <div class="bg-raised border border-edge p-6 rounded-lg shadow-md">
+          <h2 class="text-2xl font-semibold mb-6 text-content">
+            <span aria-hidden="true" class="heading-emoji">🎯</span> {{ $t('detail.meetingRoom.benefitsTitle') }}
           </h2>
           <ul class="space-y-4">
-            <li class="flex items-start hover:bg-gray-50 p-2 rounded-md transition-transform">
-              <div aria-hidden="true" class="emoji-wrapper">⚡</div>
-              <p class="flex-1">Streamlined transaction process for efficiency</p>
-            </li>
-            <li class="flex items-start hover:bg-gray-50 p-2 rounded-md transition-transform">
-              <div aria-hidden="true" class="emoji-wrapper">🎯</div>
-              <p class="flex-1">Eliminate booking conflicts and redundancies</p>
-            </li>
-            <li class="flex items-start hover:bg-gray-50 p-2 rounded-md transition-transform">
-              <div aria-hidden="true" class="emoji-wrapper">⚡</div>
-              <p class="flex-1">Quick and easy booking during peak hours</p>
+            <li v-for="(benefit, index) in benefits" :key="index"
+                class="flex items-start hover:bg-muted p-2 rounded-md transition-transform">
+              <div aria-hidden="true" class="emoji-wrapper">{{ benefitEmojis[index] }}</div>
+              <p class="flex-1 text-content-muted">{{ benefit }}</p>
             </li>
           </ul>
         </div>
 
         <!-- Right Column: Technologies -->
-        <div class="bg-white p-6 rounded-lg shadow-md">
-          <h2 class="text-2xl font-semibold mb-6">
-            <span aria-hidden="true" class="heading-emoji">⚙️</span> Tech Stack
+        <div class="bg-raised border border-edge p-6 rounded-lg shadow-md">
+          <h2 class="text-2xl font-semibold mb-6 text-content">
+            <span aria-hidden="true" class="heading-emoji">⚙️</span> {{ $t('detail.techStack') }}
           </h2>
           <ul class="space-y-4">
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md transition-transform">
-              <div aria-hidden="true" class="emoji-wrapper">🎨</div>
-              <p class="flex-1">HTML - Structure</p>
-            </li>
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md transition-transform">
-              <div aria-hidden="true" class="emoji-wrapper">💅</div>
-              <p class="flex-1">Tailwind CSS - Styling</p>
-            </li>
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md transition-transform">
-              <div aria-hidden="true" class="emoji-wrapper">⚡</div>
-              <p class="flex-1">JavaScript - Functionality</p>
-            </li>
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md transition-transform">
-              <div aria-hidden="true" class="emoji-wrapper">🛠️</div>
-              <p class="flex-1">PHP - Backend</p>
-            </li>
-            <li class="flex items-center hover:bg-gray-50 p-2 rounded-md transition-transform">
-              <div aria-hidden="true" class="emoji-wrapper">💾</div>
-              <p class="flex-1">MSSQL - Database</p>
+            <li v-for="(item, index) in tech" :key="index"
+                class="flex items-center hover:bg-muted p-2 rounded-md transition-transform">
+              <div aria-hidden="true" class="emoji-wrapper">{{ techEmojis[index] }}</div>
+              <p class="flex-1 text-content-muted">{{ item }}</p>
             </li>
           </ul>
         </div>
@@ -91,44 +71,29 @@ const userDashboardImages = [
     </section>
 
     <!-- Admin Section -->
-    <section class="bg-white p-6 rounded-lg mt-8">
-      <h2 class="text-3xl font-bold text-indigo-800 mb-6">
-        <span aria-hidden="true" class="heading-emoji">👨‍💼</span> Admin Dashboard
+    <section class="bg-raised border border-edge p-6 rounded-lg mt-8">
+      <h2 class="text-3xl font-bold text-accent mb-6">
+        <span aria-hidden="true" class="heading-emoji">👨‍💼</span> {{ $t('detail.meetingRoom.adminTitle') }}
       </h2>
-      <img alt="admin-dashboard" class="w-full rounded-lg shadow-md mb-6" src="/my-project/admin-dashbord.png">
+      <img :alt="t('detail.meetingRoom.adminTitle')" class="w-full rounded-lg shadow-md mb-6"
+           src="/my-project/admin-dashbord.png">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-lg shadow-md px-6 py-6">
-        <h3 class="text-xl font-semibold mb-4">
-          <span aria-hidden="true" class="heading-emoji">🎯</span> Admin Responsibilities
+        <h3 class="text-xl font-semibold mb-4 text-content">
+          <span aria-hidden="true" class="heading-emoji">🎯</span> {{ $t('detail.meetingRoom.adminRespTitle') }}
         </h3>
-        <ul class="space-y-3">
-          <li class="flex items-center">
-            <span aria-hidden="true" class="emoji-wrapper">📊</span>
-            <span>Monitor Dashboard Analytics</span>
-          </li>
-          <li class="flex items-center">
-            <span aria-hidden="true" class="emoji-wrapper">👥</span>
-            <span>User Management</span>
-          </li>
-          <li class="flex items-center">
-            <span aria-hidden="true" class="emoji-wrapper">📅</span>
-            <span>Booking Management</span>
-          </li>
-          <li class="flex items-center">
-            <span aria-hidden="true" class="emoji-wrapper">🔧</span>
-            <span>Equipment Management</span>
-          </li>
-          <li class="flex items-center">
-            <span aria-hidden="true" class="emoji-wrapper">📆</span>
-            <span>Calendar Overview</span>
+        <ul class="space-y-3 text-content-muted">
+          <li v-for="(item, index) in adminResp" :key="index" class="flex items-center">
+            <span aria-hidden="true" class="emoji-wrapper">{{ adminEmojis[index] }}</span>
+            <span>{{ item }}</span>
           </li>
         </ul>
       </div>
     </section>
 
     <!-- User Section -->
-    <section class="bg-white p-6 rounded-lg mt-8">
-      <h2 class="text-3xl font-bold text-indigo-800 mb-6">
-        <span aria-hidden="true" class="heading-emoji">👤</span> User Dashboard
+    <section class="bg-raised border border-edge p-6 rounded-lg mt-8">
+      <h2 class="text-3xl font-bold text-accent mb-6">
+        <span aria-hidden="true" class="heading-emoji">👤</span> {{ $t('detail.meetingRoom.userTitle') }}
       </h2>
       <div class="space-y-6 py-6">
         <Swiper
@@ -142,35 +107,23 @@ const userDashboardImages = [
             :modules="swiperModules"
             class="w-full max-w-2xl mx-auto mySwiper"
         >
-          <SwiperSlide v-for="(image, index) in userDashboardImages" :key="index" class="swiper-slide">
+          <SwiperSlide v-for="(src, index) in userDashboardImages" :key="index" class="swiper-slide">
             <img
-                :alt="image.alt"
-                :src="image.src"
+                :alt="t('detail.meetingRoom.userTitle')"
+                :src="src"
                 class="w-full h-full object-cover rounded-lg shadow-md"
             >
           </SwiperSlide>
         </Swiper>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 rounded-lg shadow-md px-6 py-6">
-        <h3 class="text-xl font-semibold mb-4">
-          <span aria-hidden="true" class="heading-emoji">🎯</span> User Features
+        <h3 class="text-xl font-semibold mb-4 text-content">
+          <span aria-hidden="true" class="heading-emoji">🎯</span> {{ $t('detail.meetingRoom.userFeaturesTitle') }}
         </h3>
-        <ul class="space-y-3">
-          <li class="flex items-center">
-            <span aria-hidden="true" class="emoji-wrapper">📅</span>
-            <span>View Calendar Bookings</span>
-          </li>
-          <li class="flex items-center">
-            <span aria-hidden="true" class="emoji-wrapper">👤</span>
-            <span>Manage Personal Profile</span>
-          </li>
-          <li class="flex items-center">
-            <span aria-hidden="true" class="emoji-wrapper">📝</span>
-            <span>Create New Bookings</span>
-          </li>
-          <li class="flex items-center">
-            <span aria-hidden="true" class="emoji-wrapper">🔧</span>
-            <span>Equipment Reservation</span>
+        <ul class="space-y-3 text-content-muted">
+          <li v-for="(item, index) in userFeatures" :key="index" class="flex items-center">
+            <span aria-hidden="true" class="emoji-wrapper">{{ userEmojis[index] }}</span>
+            <span>{{ item }}</span>
           </li>
         </ul>
       </div>
@@ -192,14 +145,6 @@ const userDashboardImages = [
 .heading-emoji {
   display: inline-block;
   margin-right: 0.5rem;
-}
-
-.flex {
-  transition: transform 0.3s ease;
-}
-
-.flex:hover {
-  transform: translateX(5px);
 }
 
 h1, h2, h3 {
