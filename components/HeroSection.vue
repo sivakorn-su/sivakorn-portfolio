@@ -1,17 +1,123 @@
+<script setup>
+import {onBeforeUnmount, onMounted, ref} from 'vue';
+import gsap from 'gsap';
+import {ScrollTrigger} from 'gsap/ScrollTrigger';
+import {ScrambleTextPlugin} from 'gsap/ScrambleTextPlugin';
+import FlairMark from '~/components/FlairMark.vue';
+
+const roles = [
+  'Full-Stack Developer',
+  'Vue & Nuxt Developer',
+  '.NET & FastAPI Developer',
+  'AI Product Engineer'
+];
+
+// numbers come from Experience.vue (4 companies) and ProjectLists.vue (6 shipped)
+const stats = [
+  {value: 2, suffix: '+', label: 'Years building' },
+  {value: 4, suffix: '',  label: 'Companies' },
+  {value: 6, suffix: '',  label: 'Projects shipped'}
+];
+
+const root = ref(null);
+let ctx = null;
+
+onMounted(() => {
+  gsap.registerPlugin(ScrollTrigger, ScrambleTextPlugin);
+
+  ctx = gsap.context((self) => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // sticker slabs wipe out from behind the words they highlight
+    const slabs = self.selector('.sticker');
+    if (slabs.length && !reduced) {
+      gsap.from(slabs, {
+        scaleX: 0,
+        duration: 0.7,
+        stagger: 0.14,
+        delay: 0.5,
+        ease: 'power3.inOut',
+        transformOrigin: 'left center'
+      });
+    }
+
+    // counters roll up once, when the row first arrives
+    self.selector('.stat-value').forEach((el) => {
+      const target = Number(el.dataset.value);
+      if (reduced) {
+        el.textContent = String(target);
+        return;
+      }
+      const counter = {v: 0};
+      gsap.to(counter, {
+        v: target,
+        duration: 1.4,
+        ease: 'power2.out',
+        onUpdate: () => {
+          el.textContent = String(Math.round(counter.v));
+        },
+        scrollTrigger: {trigger: el, start: 'top 92%', once: true}
+      });
+    });
+
+    // the role line cycles through what he actually builds, decoding each time
+    const roleEl = self.selector('.role-scramble')[0];
+    if (roleEl && !reduced) {
+      const tl = gsap.timeline({repeat: -1, paused: true});
+      roles.forEach((role, i) => {
+        tl.to(roleEl, {
+          duration: 0.9,
+          scrambleText: {text: role, chars: 'lowerCase', speed: 0.5}
+        }, i * 2.8);
+      });
+
+      // no point burning frames on a line nobody is looking at
+      ScrollTrigger.create({
+        trigger: roleEl,
+        start: 'top bottom',
+        end: 'bottom top',
+        onToggle: (s) => (s.isActive ? tl.play() : tl.pause())
+      });
+    }
+  }, root.value);
+});
+
+onBeforeUnmount(() => ctx?.revert());
+</script>
+
 <template>
-  <section class="profile-container mt-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto py-12 lg:py-24">
-    <div class="flex flex-col md:flex-row justify-between items-start gap-8">
+  <section ref="root" class="profile-container mt-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto py-12 lg:py-24">
+    <!-- kept outside the reveal below: that directive animates its own children's
+         autoAlpha, and the mark sets its own opacity when its loop starts -->
+    <FlairMark class="hero-mark" size="clamp(3.25rem, 6.5vw, 5rem)"/>
+
+    <div class="hero-body flex flex-col md:flex-row justify-between items-start gap-8">
       <!-- Left content -->
-      <div class="flex-1">
-        <h1 class="text-4xl font-bold mb-4 flex items-center gap-2">
+      <div v-reveal:stagger="{ each: 0.12, y: 34 }" class="flex-1">
+        <h1 class="text-4xl font-bold mb-2 flex items-center gap-2">
           Hi, I'm Note<span class="wave-emoji">👋</span>
         </h1>
-        <p class="text-gray-700 mb-6 leading-relaxed">
-          I'm a Full-Stack Developer with over 2 years of professional experience delivering production-grade web
-          applications across backend and frontend systems. My work spans .NET, FastAPI, Next.js, Svelte, Laravel, and
-          Vue.js, with recent focus on AI-powered products including chatbot platforms, image generation tools, API
-          gateways, and meeting transcription services.
+
+        <p class="role-line text-xl text-gray-500 mb-6 font-medium">
+          <span class="role-scramble">Full-Stack Developer</span>
         </p>
+
+        <p class="text-gray-700 mb-6 leading-relaxed">
+          I'm a <span class="sticker sticker--amber">Full-Stack Developer</span> with over 2 years of professional
+          experience delivering production-grade web applications across backend and frontend systems. My work spans
+          .NET, FastAPI, Next.js, Svelte, Laravel, and Vue.js, with recent focus on
+          <span class="sticker sticker--violet">AI-powered products</span> including chatbot platforms, image
+          generation tools, API gateways, and meeting transcription services.
+        </p>
+
+        <dl class="stats flex flex-wrap gap-x-10 gap-y-4 mb-6">
+          <div v-for="stat in stats" :key="stat.label">
+            <dt class="text-3xl font-bold text-gray-900 tabular-nums">
+              <span :data-value="stat.value" class="stat-value">0</span>{{ stat.suffix }}
+            </dt>
+            <dd class="text-sm text-gray-500">{{ stat.label }}</dd>
+          </div>
+        </dl>
 
         <div class="flex items-center gap-2 mb-4">
           <span class="text-gray-600">🇹🇭 Thailand</span>
@@ -42,8 +148,9 @@
       </div>
 
       <!-- Right content - Profile Image -->
-      <div class="w-full md:w-80">
-        <div class="relative ">
+      <div v-reveal="{ scale: 0.9, y: 16, delay: 0.15, duration: 1.1 }" class="w-full md:w-80">
+        <!-- drifts against the column beside it as the page scrolls -->
+        <div class="relative" data-speed="0.85">
           <img
               alt="Profile"
               class="w-full h-auto rounded-full"
@@ -53,16 +160,26 @@
       </div>
     </div>
   </section>
-
 </template>
 
-<script>
-export default {
-  name: 'ProfileSection'
-}
-</script>
-
 <style scoped>
+.profile-container {
+  position: relative;
+}
+
+.hero-mark {
+  position: absolute;
+  top: 0.25rem;
+  left: clamp(1rem, 4vw, 2.5rem);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-body {
+  position: relative;
+  z-index: 1;
+}
+
 .wave-emoji {
   animation: wave 2.5s infinite;
   transform-origin: 70% 70%;
@@ -70,29 +187,53 @@ export default {
 }
 
 @keyframes wave {
-  0% {
-    transform: rotate(0deg);
-  }
-  10% {
-    transform: rotate(14deg);
-  }
-  20% {
-    transform: rotate(-8deg);
-  }
-  30% {
-    transform: rotate(14deg);
-  }
-  40% {
-    transform: rotate(-4deg);
-  }
-  50% {
-    transform: rotate(10deg);
-  }
-  60% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
+  0% { transform: rotate(0deg); }
+  10% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  30% { transform: rotate(14deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+  60% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* the role line swaps text constantly, so hold its box steady */
+.role-line {
+  min-height: 1.75rem;
+}
+
+/* highlighted phrases sit on a slab that wipes out from behind them */
+.sticker {
+  position: relative;
+  z-index: 0; /* own stacking context, so the slab stays behind the words only */
+  display: inline-block;
+  padding: 0 0.28em;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.sticker::before {
+  content: '';
+  position: absolute;
+  inset: 0.05em -0.05em 0.02em;
+  z-index: -1;
+  border-radius: 0.2em;
+  transform: rotate(-1.2deg);
+}
+
+.sticker--amber::before {
+  background: #fde68a;
+}
+
+.sticker--violet::before {
+  background: #ddd6fe;
+  transform: rotate(1deg);
+}
+
+.stats {
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+  padding: 1rem 0;
 }
 </style>

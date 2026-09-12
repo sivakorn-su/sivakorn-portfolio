@@ -29,17 +29,18 @@ const userDashboardImages = [
 </script>
 
 <template>
+  <ReadingProgress/>
   <div class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto my-auto py-4 sm:py-6 lg:py-24">
-    <img alt="meeting-room" class="w-full mb-10 rounded-lg" src="/my-project/meeting-room.png">
+    <img v-reveal:wipe="{ duration: 1.1 }" alt="meeting-room" class="w-full mb-10 rounded-lg" src="/my-project/meeting-room.png">
 
     <!-- Main Features Section -->
     <section class="py-12">
-      <h1 class="text-3xl font-bold text-indigo-800 mb-8">
+      <h1 v-reveal="{ y: 26 }" class="text-3xl font-bold text-indigo-800 mb-8">
         <span aria-hidden="true" class="heading-emoji">🏢</span> Meeting Room Booking System
       </h1>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Why develop application -->
-        <div class="bg-white p-6 rounded-lg shadow-md">
+        <div v-reveal="{ y: 40 }" class="bg-white p-6 rounded-lg shadow-md">
           <h2 class="text-2xl font-semibold mb-6">
             <span aria-hidden="true" class="heading-emoji">🎯</span> Key Benefits
           </h2>
@@ -60,7 +61,7 @@ const userDashboardImages = [
         </div>
 
         <!-- Right Column: Technologies -->
-        <div class="bg-white p-6 rounded-lg shadow-md">
+        <div v-reveal="{ y: 40 }" class="bg-white p-6 rounded-lg shadow-md">
           <h2 class="text-2xl font-semibold mb-6">
             <span aria-hidden="true" class="heading-emoji">⚙️</span> Tech Stack
           </h2>
@@ -91,11 +92,11 @@ const userDashboardImages = [
     </section>
 
     <!-- Admin Section -->
-    <section class="bg-white p-6 rounded-lg mt-8">
+    <section v-reveal="{ y: 44 }" class="bg-white p-6 rounded-lg mt-8">
       <h2 class="text-3xl font-bold text-indigo-800 mb-6">
         <span aria-hidden="true" class="heading-emoji">👨‍💼</span> Admin Dashboard
       </h2>
-      <img alt="admin-dashboard" class="w-full rounded-lg shadow-md mb-6" src="/my-project/admin-dashbord.png">
+      <img v-reveal:wipe="{ duration: 1.1 }" alt="admin-dashboard" class="w-full rounded-lg shadow-md mb-6" src="/my-project/admin-dashbord.png">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-lg shadow-md px-6 py-6">
         <h3 class="text-xl font-semibold mb-4">
           <span aria-hidden="true" class="heading-emoji">🎯</span> Admin Responsibilities
@@ -126,7 +127,7 @@ const userDashboardImages = [
     </section>
 
     <!-- User Section -->
-    <section class="bg-white p-6 rounded-lg mt-8">
+    <section v-reveal="{ y: 44 }" class="bg-white p-6 rounded-lg mt-8">
       <h2 class="text-3xl font-bold text-indigo-800 mb-6">
         <span aria-hidden="true" class="heading-emoji">👤</span> User Dashboard
       </h2>

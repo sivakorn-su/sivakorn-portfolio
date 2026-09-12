@@ -1,11 +1,23 @@
 <!-- HorizontalSections.vue -->
 <template>
   <div class="px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto my-auto py-4 sm:py-6 lg:py-28 justify-center items-center">
-    <introduction></introduction>
-    <myself></myself>
-    <Experience></Experience>
-    <Certificate></Certificate>
-    <DisplayCardLists></DisplayCardLists>
+    <SectionProgress/>
+
+    <div data-flow-section="Hello">
+      <introduction></introduction>
+    </div>
+    <div data-flow-section="About me">
+      <myself></myself>
+    </div>
+    <div data-flow-section="Experience">
+      <Experience></Experience>
+    </div>
+    <div data-flow-section="Certificates">
+      <Certificate></Certificate>
+    </div>
+    <div data-flow-section="Off the clock">
+      <DisplayCardLists></DisplayCardLists>
+    </div>
   </div>
 </template>
 
@@ -14,6 +26,7 @@ import Certificate from "~/components/AboutUs/Certificate.vue";
 import Myself from "~/components/AboutUs/Myself.vue";
 import Introduction from "~/components/AboutUs/Introduction.vue";
 import Experience from "~/components/AboutUs/Experience.vue";
+import SectionProgress from "~/components/SectionProgress.vue";
 </script>
 
 <style scoped>

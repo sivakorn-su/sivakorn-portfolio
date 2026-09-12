@@ -1,9 +1,25 @@
 <script lang="ts" setup>
 const projectList = ref([
   {
+    'id': 7,
+    'label': 'AI Chatbot Platform',
+    'description': 'RAG chatbot on Qdrant and vLLM, behind a LiteLLM gateway',
+    // no screenshot yet — the card falls back to a placeholder panel until one
+    // is dropped in at this path
+    'image': '/project/ai-chatbot-platform.png',
+    'link': '/my-projects/ai-chatbot-platform',
+  },
+  {
+    'id': 8,
+    'label': 'Thai Handwriting OCR',
+    'description': 'A LoRA on Typhoon OCR 7B that reads handwritten Thai',
+    'image': '/project/thai-handwriting-ocr.png',
+    'link': '/my-projects/thai-handwriting-ocr',
+  },
+  {
     'id': 1,
     'label': 'Meeting Transcription',
-    'description': 'AI transcription and speaker diarization system',
+    'description': 'Diarization that survives people talking over each other',
     'image': '/icons/meeting-interview-svgrepo-com.svg',
     'link': '/my-projects/meeting-transcription',
   },
@@ -47,7 +63,7 @@ const projectList = ref([
 
 <template>
   <div class="px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto py-12 lg:py-24 justify-center items-center ">
-    <div class="grid grid-cols-1 lg:gap-4 lg:grid-cols-3 ">
+    <div v-reveal:stagger="{ each: 0.1, y: 38 }" class="grid grid-cols-1 lg:gap-4 lg:grid-cols-3 ">
       <ProjectCard
           v-for="(item, index) in projectList"
           :key="item.id"

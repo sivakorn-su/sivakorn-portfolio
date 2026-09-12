@@ -2,11 +2,11 @@
   <div class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto py-6 text-black">
     <!-- Main Content -->
     <div class="py-12">
-      <h1 class="text-5xl font-medium leading-tight mb-16 text-center">
+      <h1 v-reveal:words="{ each: 0.06 }" class="text-5xl font-medium leading-tight mb-16 text-center">
         📜 &nbsp; Certificates & Awards &nbsp; 🏆
       </h1>
 
-      <div class="space-y-6 text-xl justify-center items-center px-5">
+      <div v-reveal:stagger="{ each: 0.14, y: 30 }" class="space-y-6 text-xl justify-center items-center px-5">
         <div class="flex items-center justify-between border-b pb-4">
           <div class="flex items-center space-x-6">
             <img alt="ARIT Logo" class="w-16 h-16 object-contain" src="/icons/arit.png">

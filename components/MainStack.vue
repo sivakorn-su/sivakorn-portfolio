@@ -1,8 +1,8 @@
 <template>
   <section class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto py-6 lg:py-24">
-    <h2 class="text-4xl font-bold text-center mb-12">🛠️ Main Stacks</h2>
+    <h2 v-reveal:words="{ each: 0.07 }" class="text-4xl font-bold text-center mb-12">🛠️ Main Stacks</h2>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div v-reveal:stagger="{ each: 0.11, y: 38 }" class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <article
           v-for="group in skillGroups"
           :key="group.title"

@@ -1,0 +1,14 @@
+/* masks created by the v-reveal directive (see plugins/reveal.ts) */
+.reveal-clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  /* room for descenders, so "Projects" keeps its j */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.reveal-word {
+  display: inline-block;
+  will-change: transform;
+}

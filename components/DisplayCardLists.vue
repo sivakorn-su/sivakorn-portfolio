@@ -67,7 +67,7 @@ const hobby2 = [
       </h1>
 
       <!-- Carousel Container with improved spacing -->
-      <div class="flex flex-col md:flex-row justify-center items-center gap-8 ml-20 px-4 md:px-10">
+      <div v-reveal:stagger="{ each: 0.16, y: 36 }" class="flex flex-col md:flex-row justify-center items-center gap-8 px-4 md:px-10">
         <!-- First Swiper -->
         <div class="w-full md:w-1/2 max-w-sm">
           <Swiper
@@ -132,6 +132,9 @@ const hobby2 = [
 <style scoped>
 .mySwiper {
   padding: 1rem;
+  /* the card effect lays its slides out past the container, and nothing above
+     here clips them — on a phone that dragged the whole page sideways */
+  overflow: hidden;
 }
 
 .swiper-slide {

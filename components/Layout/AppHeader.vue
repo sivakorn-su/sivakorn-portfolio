@@ -1,5 +1,6 @@
 <template>
-  <nav class="fixed top-0 left-0 right-0 bg-white z-50 ">
+  <nav :class="isScrolled ? 'shadow-sm border-b border-gray-100' : 'border-b border-transparent'"
+       class="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur z-50 transition-shadow duration-300">
     <div class="max-w-4xl mx-auto px-4">
       <div class="flex items-center justify-between h-16">
         <!-- Logo -->
@@ -29,11 +30,24 @@
 </template>
 
 <script setup>
-import {computed, ref} from 'vue';
+import {computed, onBeforeUnmount, onMounted, ref} from 'vue';
 import {useRoute} from 'vue-router';
 
 const route = useRoute();
 const isDark = ref(false);
+
+// lifts the bar off the page once you start scrolling
+const isScrolled = ref(false);
+const onScroll = () => {
+  isScrolled.value = window.scrollY > 8;
+};
+
+onMounted(() => {
+  onScroll();
+  window.addEventListener('scroll', onScroll, {passive: true});
+});
+
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll));
 
 const navItems = [
   {name: 'Home', path: '/'},

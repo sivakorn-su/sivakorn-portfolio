@@ -2,17 +2,18 @@
 </script>
 
 <template>
+  <ReadingProgress/>
   <div class="px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto justify-center items-center">
-    <img alt="BLCP" class="w-full mb-10" src="/my-project/BLCP.png">
+    <img v-reveal:wipe="{ duration: 1.1 }" alt="BLCP" class="w-full mb-10" src="/my-project/BLCP.png">
 
     <div class="py-12">
-      <h1 class="text-3xl font-bold text-indigo-800 mb-8">
+      <h1 v-reveal="{ y: 26 }" class="text-3xl font-bold text-indigo-800 mb-8">
         <span class="heading-emoji">🌦️</span> Weather Report (Project with BLCP Co.Ltd)
       </h1>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Why develop application -->
-        <div class="bg-white p-6 rounded-lg shadow-md">
+        <div v-reveal="{ y: 40 }" class="bg-white p-6 rounded-lg shadow-md">
           <h2 class="text-2xl font-semibold mb-6">
             <span class="heading-emoji">🎯</span> Key Objectives
           </h2>
@@ -35,7 +36,7 @@
         </div>
 
         <!-- Right Column: Tech Stack -->
-        <div class="bg-white p-6 rounded-lg shadow-md">
+        <div v-reveal="{ y: 40 }" class="bg-white p-6 rounded-lg shadow-md">
           <h2 class="text-2xl font-semibold mb-6">
             <span class="heading-emoji">⚙️</span> Tech Stack
           </h2>
