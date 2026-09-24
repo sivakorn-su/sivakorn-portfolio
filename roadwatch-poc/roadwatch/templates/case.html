@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block body %}
+<p><a href="/">← กลับ</a></p>
+<h1>{{ c.violation_th }}</h1>
+<p class="muted">{{ c.vehicle_type_th }} · {{ c.fine_th }} · แจ้งที่ {{ c.agency_th }}</p>
+<div class="two">
+ <div>
+  {% if c.files.clip %}<video src="/media/{{ c.id }}/clip.mp4" controls muted playsinline></video>{% endif %}
+  <img class="shot" src="/media/{{ c.id }}/snapshot.jpg" alt="snapshot">
+  {% if c.files.plate %}<p class="muted">ป้ายที่ระบบเจอ (ขยาย 3 เท่า):</p><img class="shot" src="/media/{{ c.id }}/plate.jpg" alt="plate">
+  {% else %}<p class="muted">ระบบหาป้ายไม่เจอ — ดูจากคลิปแล้วพิมพ์เอง</p>{% endif %}
+  <p class="muted">คลิปต้นฉบับ: {{ c.video }} วินาทีที่ {{ c.video_t_start }}–{{ c.video_t_end }} · ข้อมูลระบบ: {{ c.extra }}</p>
+ </div>
+ <form method="post">
+  <label>สถานะ</label>
+  <select name="status">{% for key, label in status_th.items() %}<option value="{{ key }}" {{ 'selected' if c.status == key }}>{{ label }}</option>{% endfor %}</select>
+  <label>ทะเบียนรถ</label><input name="plate_text" value="{{ c.plate_text }}" placeholder="เช่น 1กข 1234">
+  <label>จังหวัด</label><input name="plate_province" value="{{ c.plate_province }}" placeholder="กรุงเทพมหานคร">
+  <label>สถานที่ (ถนน / จุดสังเกต)</label><input name="place_note" value="{{ c.place_note }}">
+  <label>หมายเหตุ</label><input name="notes" value="{{ c.notes }}">
+  <label>ข้อความสำหรับแจ้ง (คัดลอกไปวาง)</label><textarea id="report" readonly>{{ report }}</textarea>
+  <div class="row"><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('report').value)">คัดลอกข้อความ</button>
+  {% if c.channel_url %}<a href="{{ c.channel_url }}" target="_blank" rel="noopener"><button type="button">เปิดช่องทางแจ้ง</button></a>{% endif %}</div>
+  <label>วันที่ส่งแจ้ง</label><input type="date" name="submitted_at" value="{{ c.submitted_at }}">
+  <label>ผลลัพธ์</label>
+  <select name="outcome">{% for key, label in outcome_th.items() %}<option value="{{ key }}" {{ 'selected' if c.outcome == key }}>{{ label }}</option>{% endfor %}</select>
+  <label>เงินที่ได้รับ (บาท)</label><input type="number" name="amount_received" min="0" step="1" value="{{ c.amount_received if c.amount_received is not none else '' }}">
+  <div class="row"><button class="primary" type="submit">บันทึก</button></div>
+ </form>
+</div>
+{% endblock %}

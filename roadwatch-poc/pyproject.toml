@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roadwatch"
+version = "0.1.0"
+description = "POC: find traffic-violation candidates in dashcam footage for human review"
+requires-python = ">=3.10"
+dependencies = [
+    "ultralytics>=8.3",
+    "opencv-python-headless>=4.9",
+    "imageio-ffmpeg>=0.5",
+    "flask>=3.0",
+    "lap>=0.5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools]
+packages = ["roadwatch", "roadwatch.rules"]
+
+[tool.setuptools.package-data]
+roadwatch = ["templates/*.html"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,20 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>RoadWatch</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1d2330;--muted:#667085;--line:#e3e6eb;--accent:#d92d20;--ok:#067647}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--text:#e7eaf0;--muted:#98a2b3;--line:#2c3340}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:1100px;margin:auto;padding:16px}a{color:inherit}h1{font-size:22px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.card div{padding:8px 10px;font-size:14px}
+.muted{color:var(--muted)}.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.approved{color:var(--ok)}.rejected{color:var(--muted);text-decoration:line-through}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media (max-width:800px){.two{grid-template-columns:1fr}}
+video,.shot{width:100%;border-radius:8px;background:#000}label{display:block;font-size:13px;margin:8px 0 2px;color:var(--muted)}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);font:inherit}
+textarea{min-height:170px}button{padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;font:inherit}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.filters a{margin-right:10px}
+</style></head><body><main>{% block body %}{% endblock %}</main></body></html>

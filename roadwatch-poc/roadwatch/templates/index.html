@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>RoadWatch — เคสที่ต้องตรวจ</h1>
+<div class="stats">
+ <div class="stat">ทั้งหมด <b>{{ total }}</b></div>
+ {% for key, label in status_th.items() %}<div class="stat">{{ label }} <b>{{ counts[key] }}</b></div>{% endfor %}
+ <div class="stat">ได้เงินแล้ว <b>{{ paid_count }}</b> เคส / <b>{{ "{:,.0f}".format(paid_total) }}</b> บาท</div>
+</div>
+<p class="filters muted">กรอง: <a href="/">ทั้งหมด</a>{% for key, label in status_th.items() %}<a href="/?status={{ key }}">{{ label }}</a>{% endfor %}
+ · <a href="/export.csv">ดาวน์โหลด CSV</a></p>
+{% if not cases %}<p class="muted">ยังไม่มีเคส — รัน <code>python -m roadwatch scan VIDEO</code> ก่อน</p>{% endif %}
+<div class="grid">
+{% for c in cases %}
+ <a class="card" href="/case/{{ c.id }}">
+  <img src="/media/{{ c.id }}/snapshot.jpg" alt="">
+  <div><b class="{{ c.status }}">{{ c.violation_th }}</b><br>
+  <span class="muted">{{ c.vehicle_type_th }} · {{ c.wall_time_th or ('วินาทีที่ %.0f' % c.video_t_start) }}</span><br>
+  <span class="pill">{{ status_th[c.status] }}</span> <span class="pill">score {{ c.score }}</span>
+  {% if c.outcome %}<span class="pill">{{ outcome_th[c.outcome] }}</span>{% endif %}</div>
+ </a>
+{% endfor %}
+</div>
+{% endblock %}
