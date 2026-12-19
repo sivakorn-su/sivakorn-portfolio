@@ -1,6 +1,9 @@
 <script lang="ts" setup>
 import SectionProgress from '~/components/SectionProgress.vue'
 import JourneyPath from '~/components/JourneyPath.vue'
+import DashcamTracker from '~/components/ProjectDetail/DashcamTracker.vue'
+import CaseReview from '~/components/ProjectDetail/CaseReview.vue'
+import CountUp from '~/components/ProjectDetail/CountUp.vue'
 
 /**
  * Written from the roadwatch-poc folder (README, code and tests) on the
@@ -107,6 +110,9 @@ const rules = [
         Chosen because fixed cameras seldom catch them, and each can be described as a pattern over tracked
         objects rather than a new model to train.
       </p>
+      <div class="mb-8">
+        <DashcamTracker/>
+      </div>
       <div v-reveal:stagger="{ each: 0.12, y: 28 }" class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <article v-for="r in rules" :key="r.name" class="rounded-lg bg-gray-50 p-6">
           <h3 class="text-lg font-semibold mb-3">{{ r.name }}</h3>
@@ -116,6 +122,17 @@ const rules = [
       </div>
     </section>
 
+    <section class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mt-16" data-flow-section="The review loop">
+      <h2 v-reveal:words="{ each: 0.07 }" class="text-2xl md:text-3xl font-semibold mb-3">
+        A person closes every case
+      </h2>
+      <p v-reveal="{ y: 22 }" class="text-gray-600 leading-relaxed mb-6">
+        The scanner writes evidence and stops. Everything after that, from approving to sending the report and
+        recording what happened, belongs to the person reviewing.
+      </p>
+      <CaseReview/>
+    </section>
+
     <section class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mt-16" data-flow-section="Where it stands">
       <h2 v-reveal:words="{ each: 0.07 }" class="text-2xl md:text-3xl font-semibold mb-3">
         Where it stands
@@ -123,6 +140,7 @@ const rules = [
       <div v-reveal:stagger="{ each: 0.12, y: 28 }" class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <article class="rounded-lg bg-gray-50 p-6">
           <h3 class="text-lg font-semibold mb-3">Speed</h3>
+          <p class="text-4xl font-bold text-purple-600 mb-2">~<CountUp :value="2"/>× <span class="text-base font-medium text-gray-500">real time on a CPU</span></p>
           <p class="text-gray-700 leading-relaxed text-sm">
             On a 4-core CPU, analysing 5 frames per second of a 768×432 clip runs about twice as fast as real
             time. Full HD is slower; an NVIDIA GPU makes it much faster.

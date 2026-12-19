@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import SectionProgress from '~/components/SectionProgress.vue'
 import JourneyPath from '~/components/JourneyPath.vue'
+import GraphJoin from '~/components/ProjectDetail/GraphJoin.vue'
+import ExtractorBars from '~/components/ProjectDetail/ExtractorBars.vue'
+import ReadOnlyGuard from '~/components/ProjectDetail/ReadOnlyGuard.vue'
+import CountUp from '~/components/ProjectDetail/CountUp.vue'
 
 /**
  * Written from the hyper-shark-kg, hyper-shark-mcp and chip-kg repositories
@@ -43,16 +47,10 @@ const pipeline = [
 ]
 
 const supplyChain = [
-  {value: '172', label: 'companies'},
-  {value: '10', label: 'supply-chain layers'},
-  {value: '10', label: 'chokepoints'},
-  {value: '937', label: 'relationships'}
-]
-
-const modelRows = [
-  {model: 'Claude Haiku', claims: '67', attributed: '10 / 67', numbers: '4', validate: '57 errors'},
-  {model: 'Codex, first default', claims: '34', attributed: '34 / 34', numbers: '1', validate: 'passed'},
-  {model: 'Codex, gpt-6.1-sol (chosen)', claims: '94', attributed: '94 / 94', numbers: '0', validate: 'passed'}
+  {value: 172, label: 'companies'},
+  {value: 10, label: 'supply-chain layers'},
+  {value: 10, label: 'chokepoints'},
+  {value: 937, label: 'relationships'}
 ]
 </script>
 
@@ -109,9 +107,12 @@ const modelRows = [
       </p>
       <div v-reveal:stagger="{ each: 0.1, y: 24 }" class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div v-for="s in supplyChain" :key="s.label" class="rounded-lg bg-gray-50 p-5 text-center">
-          <div class="text-3xl font-bold text-purple-600">{{ s.value }}</div>
+          <div class="text-3xl font-bold text-purple-600"><CountUp :value="s.value"/></div>
           <div class="text-sm text-gray-600 mt-1">{{ s.label }}</div>
         </div>
+      </div>
+      <div class="mt-8">
+        <GraphJoin/>
       </div>
     </section>
 
@@ -120,36 +121,11 @@ const modelRows = [
         Choosing the extraction model on evidence
       </h2>
       <p v-reveal="{ y: 22 }" class="text-gray-600 leading-relaxed mb-6">
-        The same 40 posts, the same spec, the same validator. The cheaper model found more items, but most were
-        relayed news stated as fact and few were attributed to the creator. The chosen model found the most
-        claims while keeping every one attributed and never putting a number in a claim that was not in its quote.
+        Before running the whole archive, I benchmarked extraction models against the validator. The chosen model
+        found the most claims while keeping every one attributed and never putting a number in a claim that was
+        not in its quote.
       </p>
-      <div v-reveal="{ y: 24 }" class="overflow-x-auto rounded-lg border border-gray-100">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-gray-50 text-gray-700">
-          <tr>
-            <th class="px-4 py-3 font-semibold">Model</th>
-            <th class="px-4 py-3 font-semibold">Claims</th>
-            <th class="px-4 py-3 font-semibold">Attributed to creator</th>
-            <th class="px-4 py-3 font-semibold">Numbers not in quote</th>
-            <th class="px-4 py-3 font-semibold">Validator</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr v-for="r in modelRows" :key="r.model" class="border-t border-gray-100">
-            <td class="px-4 py-3 text-gray-900">{{ r.model }}</td>
-            <td class="px-4 py-3 text-gray-700">{{ r.claims }}</td>
-            <td class="px-4 py-3 text-gray-700">{{ r.attributed }}</td>
-            <td class="px-4 py-3 text-gray-700">{{ r.numbers }}</td>
-            <td class="px-4 py-3 text-gray-700">{{ r.validate }}</td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="text-gray-500 text-xs mt-3">
-        A follow-up round compared reasoning effort on the same sample: medium missed real claims, extra-high
-        added claims at a higher token cost, and high was kept.
-      </p>
+      <ExtractorBars/>
     </section>
 
     <section class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mt-16" data-flow-section="Read only by construction">
@@ -160,6 +136,9 @@ const modelRows = [
         The MCP server hands Cypher access to a model, so it cannot rely on the model behaving. Three independent
         layers each block a write on their own.
       </p>
+      <div class="mb-8">
+        <ReadOnlyGuard/>
+      </div>
       <div v-reveal:stagger="{ each: 0.12, y: 28 }" class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <article class="rounded-lg bg-gray-50 p-6">
           <h3 class="text-lg font-semibold mb-3">1. Keyword guard</h3>
