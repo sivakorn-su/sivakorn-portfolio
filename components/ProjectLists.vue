@@ -17,6 +17,20 @@ const projectList = ref([
     'link': '/my-projects/thai-handwriting-ocr',
   },
   {
+    'id': 9,
+    'label': 'Research Knowledge Graph + MCP',
+    'description': 'Neo4j graph of LLM-extracted claims, served to assistants over a read-only MCP server',
+    'image': '/project/research-knowledge-graph.png',
+    'link': '/my-projects/research-knowledge-graph',
+  },
+  {
+    'id': 10,
+    'label': 'RoadWatch',
+    'description': 'YOLO11 and ByteTrack find traffic violations in dashcam clips for human review',
+    'image': '/project/roadwatch.png',
+    'link': '/my-projects/roadwatch',
+  },
+  {
     'id': 1,
     'label': 'Meeting Transcription',
     'description': 'Diarization that survives people talking over each other',
