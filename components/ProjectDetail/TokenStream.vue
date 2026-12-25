@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, reactive, ref} from 'vue'
+import {computed,onBeforeUnmount, reactive, ref} from 'vue'
 import gsap from 'gsap'
 import {SplitText} from 'gsap/SplitText'
 import {usePlayInView} from '~/composables/usePlayInView'
@@ -27,7 +27,45 @@ const NEIGHBOURS = [
 ]
 const HERE = {x: 106, y: 54}
 
-const stageNames = ['Text', 'Tokens', 'Numbers', 'A position']
+const {tm} = useI18n()
+
+/**
+ * The specimen sentence stays in English in both languages, deliberately. The
+ * whole panel is a picture of a tokenizer cutting a sentence into word-shaped
+ * boxes, and that split is made on spaces — Thai does not use them, so a Thai
+ * sentence would arrive as one unbroken box and the demonstration would show
+ * nothing. The Thai note says so rather than hiding it.
+ */
+const copy = tm({
+  en: {
+    stages: ['Text', 'Tokens', 'Numbers', 'A position'],
+    replay: '↻ Replay',
+    typedLead: 'What someone typed',
+    handedLead: 'What the model is handed',
+    placedLead: 'Where that puts it',
+    more: '…and about a thousand more',
+    chip: 'the question',
+    plotAlt: 'A scatter of stored passages with the new question landing among them',
+    note: 'A tokenizer cuts text into pieces; the model turns those pieces into one long list of numbers. Nothing in that list means anything on its own — what matters is that two things about the same subject end up with similar lists, which is why a question can find the passage that answers it.',
+    foot1: 'Illustrative. Real tokenizers usually cut below the word, so "enterprise" is more often two or three tokens than one.',
+    foot2: 'Both of these markers are markup rather than text. They sit outside the boxes because SplitText was told to leave them alone, which is also what the tokenizer does — it is handed the words, not the page they were written on.'
+  },
+  th: {
+    stages: ['ข้อความ', 'token', 'ตัวเลข', 'ตำแหน่ง'],
+    replay: '↻ เล่นอีกครั้ง',
+    typedLead: 'สิ่งที่มีคนพิมพ์เข้ามา',
+    handedLead: 'สิ่งที่โมเดลได้รับ',
+    placedLead: 'มันไปอยู่ตรงไหน',
+    more: '…และอีกประมาณพันตัว',
+    chip: 'คำถาม',
+    plotAlt: 'กลุ่มจุดของย่อหน้าที่เก็บไว้ โดยมีคำถามใหม่มาตกอยู่ท่ามกลางพวกมัน',
+    note: 'tokenizer ตัดข้อความเป็นชิ้นๆ แล้วโมเดลแปลงชิ้นเหล่านั้นเป็นลิสต์ตัวเลขยาวหนึ่งชุด ไม่มีตัวเลขไหนในลิสต์ที่มีความหมายด้วยตัวเอง สิ่งที่สำคัญคือของสองอย่างที่พูดถึงเรื่องเดียวกันจะได้ลิสต์ที่คล้ายกัน ซึ่งเป็นเหตุผลที่คำถามหาย่อหน้าที่ตอบมันเจอ',
+    foot1: 'ประโยคตัวอย่างเป็นภาษาอังกฤษโดยตั้งใจ เพราะภาพนี้แสดงการตัดคำที่อาศัยช่องว่าง ซึ่งภาษาไทยไม่มี ประโยคไทยจะมาเป็นกล่องเดียวยาวๆ และไม่เห็นอะไรเลย ของจริง tokenizer มักตัดละเอียดกว่าระดับคำด้วย "enterprise" จึงมักเป็นสองหรือสาม token ไม่ใช่หนึ่ง',
+    foot2: 'เครื่องหมายสองตัวนี้เป็น markup ไม่ใช่ข้อความ มันอยู่นอกกล่องเพราะ SplitText ถูกสั่งให้ปล่อยมันไว้ ซึ่งเป็นสิ่งเดียวกับที่ tokenizer ทำ — มันได้รับคำ ไม่ได้รับหน้ากระดาษที่คำนั้นถูกเขียนลงไป'
+  }
+})
+
+const stageNames = computed(() => copy.value.stages)
 const stage = ref(3)
 
 /** keyed rather than an array: gsap treats an array target as many targets */
@@ -151,40 +189,35 @@ onBeforeUnmount(() => {
           {{ i + 1 }}. {{ name }}
         </span>
       </div>
-      <button class="ts__replay" type="button" @click="play">↻ Replay</button>
+      <button class="ts__replay" type="button" @click="play">{{ copy.replay }}</button>
     </div>
 
-    <p class="ts__lead">What someone typed</p>
+    <p class="ts__lead">{{ copy.typedLead }}</p>
     <p class="ts__line">How long do enterprise <sup class="ts__mark">1</sup> customers have to request a refund
       <sup class="ts__mark">2</sup></p>
 
-    <p class="ts__lead">What the model is handed</p>
+    <p class="ts__lead">{{ copy.handedLead }}</p>
     <div class="ts__nums">
       <span v-for="(n, i) in NUMS" :key="i" class="ts__num">{{ shown[`n${i}`].toFixed(2) }}</span>
-      <span class="ts__more">…and about a thousand more</span>
+      <span class="ts__more">{{ copy.more }}</span>
     </div>
 
-    <p class="ts__lead">Where that puts it</p>
+    <p class="ts__lead">{{ copy.placedLead }}</p>
     <div class="ts__plot">
       <svg role="img" viewBox="0 0 200 104"
-           aria-label="A scatter of stored passages with the new question landing among them">
+           :aria-label="copy.plotAlt">
         <circle v-for="(pt, i) in NEIGHBOURS" :key="i" :cx="pt.x" :cy="pt.y" class="ts__near" r="5"/>
         <circle :cx="HERE.x" :cy="HERE.y" class="ts__halo" r="22"/>
         <circle :cx="HERE.x" :cy="HERE.y" class="ts__here" r="7.5"/>
       </svg>
-      <span class="ts__chip">the question</span>
+      <span class="ts__chip">{{ copy.chip }}</span>
     </div>
 
     <figcaption class="ts__note">
-      A tokenizer cuts text into pieces; the model turns those pieces into one long list of numbers. Nothing in
-      that list means anything on its own — what matters is that two things about the same subject end up with
-      similar lists, which is why a question can find the passage that answers it.
+      {{ copy.note }}
       <span class="ts__foot">
-        <b>1</b> Illustrative. Real tokenizers usually cut below the word, so "enterprise" is more often two or
-        three tokens than one.<br>
-        <b>2</b> Both of these markers are markup rather than text. They sit outside the boxes because SplitText
-        was told to leave them alone, which is also what the tokenizer does — it is handed the words, not the
-        page they were written on.
+        <b>1</b> {{ copy.foot1 }}<br>
+        <b>2</b> {{ copy.foot2 }}
       </span>
     </figcaption>
   </figure>
@@ -192,8 +225,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ts {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -215,33 +248,33 @@ onBeforeUnmount(() => {
 }
 
 .ts__stage {
-  color: #9ca3af;
+  color: var(--ink-faint);
   transition: color 0.3s;
 }
 
 .ts__stage.is-on {
-  color: #111827;
+  color: var(--ink);
   font-weight: 600;
 }
 
 .ts__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .ts__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .ts__lead {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
   margin: 0 0 0.5rem;
 }
 
@@ -253,21 +286,21 @@ onBeforeUnmount(() => {
 .ts__line {
   font-size: 1.15rem;
   line-height: 2.7;
-  color: #111827;
+  color: var(--ink);
   margin: 0;
 }
 
 .ts__line :deep(.ts__tok) {
   display: inline-block;
-  border: 1.5px dashed #c4b5fd;
-  background: #f7f5ff;
+  border: 1.5px dashed var(--accent-dim);
+  background: var(--accent-fill-soft);
   border-radius: 0.55rem;
   padding: 0.4rem 0.7rem;
   margin: 0.2rem 0.15rem;
 }
 
 .ts__mark {
-  color: #9ca3af;
+  color: var(--ink-faint);
   line-height: 0;
   font-size: 0.72em;
   /* the space before it is what lets SplitText's `ignore` keep it out of a token
@@ -286,8 +319,8 @@ onBeforeUnmount(() => {
   font-variant-numeric: tabular-nums;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #6d28d9;
-  background: #f5f3ff;
+  color: var(--accent-text);
+  background: var(--accent-fill-soft);
   border-radius: 0.35rem;
   padding: 0.25rem 0.5rem;
   min-width: 3.2rem;
@@ -296,13 +329,13 @@ onBeforeUnmount(() => {
 
 .ts__more {
   font-size: 0.78rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .ts__plot {
   position: relative;
-  background: #fafafd;
-  border: 1px solid #f0f0f6;
+  background: var(--surface-sunken);
+  border: 1px solid var(--surface-well);
   border-radius: 0.6rem;
   padding: 0.5rem;
 }
@@ -314,18 +347,18 @@ onBeforeUnmount(() => {
 }
 
 .ts__near {
-  fill: #c4b5fd;
+  fill: var(--accent-dim);
 }
 
 .ts__here {
-  fill: #f59e0b;
+  fill: var(--warn-solid);
   transform-box: fill-box;
   transform-origin: center;
 }
 
 .ts__halo {
   fill: none;
-  stroke: #f59e0b;
+  stroke: var(--warn-solid);
   stroke-width: 2;
   stroke-dasharray: 5 5;
   opacity: 0.6;
@@ -339,9 +372,9 @@ onBeforeUnmount(() => {
   top: 0.8rem;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #b45309;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  color: var(--warn-text);
+  background: var(--warn-fill-soft);
+  border: 1px solid var(--warn-line);
   border-radius: 999px;
   padding: 0.15rem 0.55rem;
 }
@@ -350,13 +383,13 @@ onBeforeUnmount(() => {
   margin-top: 1.1rem;
   font-size: 0.85rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .ts__foot {
   display: block;
   margin-top: 0.45rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
   font-size: 0.8rem;
   line-height: 1.55;
 }

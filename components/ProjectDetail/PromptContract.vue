@@ -14,13 +14,20 @@ import {usePlayInView} from '~/composables/usePlayInView'
  * marker and the ones that match do not.
  */
 
+const {tm} = useI18n()
+
 type Line = { text: string; state?: 'same' | 'add' | 'gone' }
 
+/**
+ * The prompt bodies are the real prompt, so they stay in English in both
+ * branches — this is a picture of what is actually sent. Only the two bracketed
+ * asides, which are description rather than prompt, are translated.
+ */
 const TRAINED: Line[] = [
   {text: 'Below is an image of a document page.', state: 'same'},
   {text: 'Simply return the markdown representation.', state: 'same'},
   {text: 'RAW_TEXT_START', state: 'same'},
-  {text: '(anchor left empty)', state: 'gone'},
+  {text: '__ANCHOR_EMPTY__', state: 'gone'},
   {text: 'RAW_TEXT_END', state: 'same'}
 ]
 
@@ -29,9 +36,41 @@ const CONVENIENT: Line[] = [
   {text: 'Simply return the markdown representation.', state: 'same'},
   {text: 'RAW_TEXT_START', state: 'same'},
   {text: 'Page dimensions: 1700 x 2200', state: 'add'},
-  {text: '[text blocks recovered by anchor pass]', state: 'add'},
+  {text: '__ANCHOR_BLOCKS__', state: 'add'},
   {text: 'RAW_TEXT_END', state: 'same'}
 ]
+
+const copy = tm({
+  en: {
+    goodTitle: 'What it was trained on',
+    goodSub: 'the simplified template',
+    badTitle: 'What the package builds',
+    badSub: 'the convenient path',
+    goodVerdict: 'Asked the way it was tuned',
+    badVerdict: 'Same weights, different question',
+    badOut: 'quietly worse, and no error',
+    anchorEmpty: '(anchor left empty)',
+    anchorBlocks: '[text blocks recovered by anchor pass]',
+    note: 'Nothing throws. The weights are fine, the JSON still parses, and the transcription is simply less good — which is why the model card puts this in bold. The two extra lines on the right are the anchor pass and the injected page dimensions, and neither was present in a single training example.'
+  },
+  th: {
+    goodTitle: 'แบบที่มันถูกเทรนมา',
+    goodSub: 'template แบบง่าย',
+    badTitle: 'แบบที่ package สร้างให้',
+    badSub: 'ทางที่สะดวก',
+    goodVerdict: 'ถามแบบเดียวกับตอนเทรน',
+    badVerdict: 'weight ชุดเดิม แต่คนละคำถาม',
+    badOut: 'แย่ลงเงียบๆ และไม่มี error',
+    anchorEmpty: '(ปล่อย anchor ว่างไว้)',
+    anchorBlocks: '[text block ที่ได้จาก anchor pass]',
+    note: 'ไม่มีอะไร throw เลย weight ปกติ JSON ยัง parse ผ่าน แต่คำที่อ่านได้ดีน้อยลงเฉยๆ — model card ถึงเขียนเรื่องนี้ตัวหนา สองบรรทัดที่เกินมาฝั่งขวาคือ anchor pass กับขนาดหน้าที่ถูกใส่เข้าไป และไม่มีตัวอย่างตอนเทรนสักตัวที่มีสองอย่างนี้'
+  }
+})
+
+const lineText = (t: string) =>
+    t === '__ANCHOR_EMPTY__' ? copy.value.anchorEmpty
+        : t === '__ANCHOR_BLOCKS__' ? copy.value.anchorBlocks
+            : t
 
 const root = ref<HTMLElement | null>(null)
 let tl: gsap.core.Timeline | null = null
@@ -78,16 +117,14 @@ onBeforeUnmount(() => tl?.kill())
             <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
           </span>
           <span class="pc__title">
-            What it was trained on
-            <em>the simplified template</em>
+            {{ copy.goodTitle }}
+            <em>{{ copy.goodSub }}</em>
           </span>
         </header>
         <div class="pc__lines">
-          <p v-for="l in TRAINED" :key="l.text" :class="['pc-line', `is-${l.state}`]">{{ l.text }}</p>
+          <p v-for="l in TRAINED" :key="l.text" :class="['pc-line', `is-${l.state}`]">{{ lineText(l.text) }}</p>
         </div>
-        <p class="pc-verdict pc__verdict pc__verdict--good">
-          Asked the way it was tuned
-        </p>
+        <p class="pc-verdict pc__verdict pc__verdict--good">{{ copy.goodVerdict }}</p>
         <p class="pc-out pc__out">
           <span aria-hidden="true" class="pc__page">
             <svg viewBox="0 0 24 24">
@@ -106,16 +143,14 @@ onBeforeUnmount(() => tl?.kill())
             <svg viewBox="0 0 24 24"><path d="M12 7v7"/><path d="M12 17.2v.2"/></svg>
           </span>
           <span class="pc__title">
-            What the package builds
-            <em>the convenient path</em>
+            {{ copy.badTitle }}
+            <em>{{ copy.badSub }}</em>
           </span>
         </header>
         <div class="pc__lines">
-          <p v-for="l in CONVENIENT" :key="l.text" :class="['pc-line', `is-${l.state}`]">{{ l.text }}</p>
+          <p v-for="l in CONVENIENT" :key="l.text" :class="['pc-line', `is-${l.state}`]">{{ lineText(l.text) }}</p>
         </div>
-        <p class="pc-verdict pc__verdict pc__verdict--bad">
-          Same weights, different question
-        </p>
+        <p class="pc-verdict pc__verdict pc__verdict--bad">{{ copy.badVerdict }}</p>
         <p class="pc-out pc__out pc__out--bad">
           <span aria-hidden="true" class="pc__page">
             <svg viewBox="0 0 24 24">
@@ -124,16 +159,12 @@ onBeforeUnmount(() => tl?.kill())
               <path d="M8.5 12h7M8.5 15h3.5M8.5 18h5.5"/>
             </svg>
           </span>
-          <code>quietly worse, and no error</code>
+          <code>{{ copy.badOut }}</code>
         </p>
       </article>
     </div>
 
-    <figcaption class="pc__note">
-      Nothing throws. The weights are fine, the JSON still parses, and the transcription is simply less good —
-      which is why the model card puts this in bold. The two extra lines on the right are the anchor pass and
-      the injected page dimensions, and neither was present in a single training example.
-    </figcaption>
+    <figcaption class="pc__note">{{ copy.note }}</figcaption>
   </figure>
 </template>
 
@@ -149,18 +180,18 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .pc__card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--surface);
   padding: 1.1rem;
 }
 
 .pc__card--good {
-  border-color: #ddd6fe;
+  border-color: var(--accent-line);
 }
 
 .pc__card--bad {
-  border-color: #fde68a;
+  border-color: var(--warn-line);
 }
 
 .pc__head {
@@ -189,25 +220,25 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .pc__badge--good {
-  background: #f5f3ff;
+  background: var(--accent-fill-soft);
 }
 
 .pc__badge--good svg {
-  stroke: #7c3aed;
+  stroke: var(--accent-link);
 }
 
 .pc__badge--bad {
-  background: #fffbeb;
+  background: var(--warn-fill-soft);
 }
 
 .pc__badge--bad svg {
-  stroke: #d97706;
+  stroke: var(--warn-icon);
 }
 
 .pc__title {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
   line-height: 1.35;
 }
 
@@ -216,13 +247,13 @@ onBeforeUnmount(() => tl?.kill())
   font-style: normal;
   font-weight: 400;
   font-size: 0.74rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .pc__lines {
   display: grid;
   gap: 0.25rem;
-  background: #fbfbfd;
+  background: var(--surface-sunken);
   border-radius: 0.5rem;
   padding: 0.65rem 0.7rem;
 }
@@ -232,20 +263,20 @@ onBeforeUnmount(() => tl?.kill())
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.7rem;
   line-height: 1.5;
-  color: #6b7280;
+  color: var(--ink-dim);
   word-break: break-word;
 }
 
 .pc-line.is-add {
-  color: #92400e;
-  background: #fffbeb;
+  color: var(--warn-text-strong);
+  background: var(--warn-fill-soft);
   border-radius: 0.25rem;
   padding: 0.1rem 0.3rem;
   margin: 0 -0.3rem;
 }
 
 .pc-line.is-gone {
-  color: #a78bfa;
+  color: var(--accent-icon);
   font-style: italic;
 }
 
@@ -256,11 +287,11 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .pc__verdict--good {
-  color: #6d28d9;
+  color: var(--accent-text);
 }
 
 .pc__verdict--bad {
-  color: #b45309;
+  color: var(--warn-text);
 }
 
 .pc__out {
@@ -274,27 +305,27 @@ onBeforeUnmount(() => tl?.kill())
   width: 1.35rem;
   height: 1.35rem;
   fill: none;
-  stroke: #c4b5fd;
+  stroke: var(--accent-dim);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .pc__out--bad .pc__page svg {
-  stroke: #fcd34d;
+  stroke: var(--warn-dim);
 }
 
 .pc__out code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.72rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .pc__note {
   margin-top: 1.1rem;
   font-size: 0.82rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 @media (max-width: 700px) {

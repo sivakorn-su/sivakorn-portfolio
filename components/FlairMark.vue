@@ -112,16 +112,16 @@ onBeforeUnmount(() => ctx?.revert())
   >
     <defs>
       <linearGradient :id="ids.amber" x1="0" x2="1" y1="0" y2="1">
-        <stop offset="0" stop-color="#fbbf24"/>
-        <stop offset="1" stop-color="#f97316"/>
+        <stop class="fm-s-warn-a" offset="0"/>
+        <stop class="fm-s-warn-b" offset="1"/>
       </linearGradient>
       <linearGradient :id="ids.violet" x1="0" x2="1" y1="0" y2="1">
-        <stop offset="0" stop-color="#a78bfa"/>
-        <stop offset="1" stop-color="#6d28d9"/>
+        <stop class="fm-s-acc-a" offset="0"/>
+        <stop class="fm-s-acc-b" offset="1"/>
       </linearGradient>
       <linearGradient :id="ids.mix" x1="0" x2="1" y1="1" y2="0">
-        <stop offset="0" stop-color="#7c3aed"/>
-        <stop offset="1" stop-color="#f59e0b"/>
+        <stop class="fm-s-mix-a" offset="0"/>
+        <stop class="fm-s-mix-b" offset="1"/>
       </linearGradient>
     </defs>
 
@@ -140,7 +140,8 @@ onBeforeUnmount(() => ctx?.revert())
     <g class="fm-group2">
       <rect :fill="`url(#${ids.violet})`" height="248" :mask="`url(#${ids.g2})`" width="248"/>
     </g>
-    <mask :id="ids.g2" fill="#fff">
+    <!-- mask fills are opacity, not colour: white lets the shape through -->
+      <mask :id="ids.g2" fill="#fff">
       <circle class="fm-m2" cx="124" cy="0" r="0"/>
       <circle class="fm-m2" cx="124" cy="248" r="0"/>
     </mask>
@@ -179,4 +180,12 @@ onBeforeUnmount(() => ctx?.revert())
   opacity: 0;
   overflow: visible;
 }
+
+/* gradient stops, as CSS so they follow the theme */
+.fm-s-warn-a { stop-color: var(--warn-solid-soft); }
+.fm-s-warn-b { stop-color: var(--chart-3); }
+.fm-s-acc-a { stop-color: var(--accent-solid-soft); }
+.fm-s-acc-b { stop-color: var(--accent-text); }
+.fm-s-mix-a { stop-color: var(--accent-link); }
+.fm-s-mix-b { stop-color: var(--warn-solid); }
 </style>

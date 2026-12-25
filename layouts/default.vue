@@ -7,7 +7,12 @@
     <AppFooter/>
 
     <div id="smooth-wrapper">
-      <div id="smooth-content">
+      <!-- keyed on the language: a word reveal replaces its element's children
+           with its own spans, so Vue has nothing left to patch when a heading's
+           text changes underneath it. Rebuilding the subtree is what makes every
+           translated string switch, animations included, rather than only the
+           ones nothing has rewritten. -->
+      <div id="smooth-content" :key="locale">
         <slot/>
         <!-- the page-end footer belongs in the scrolled content, unlike the
              floating chat button above, which is fixed and must stay outside -->
@@ -18,7 +23,7 @@
 </template>
 
 <script lang="ts" setup>
-import {onBeforeUnmount, onMounted} from 'vue';
+import {nextTick, onBeforeUnmount, onMounted, watch} from 'vue';
 import AppHeader from "~/components/Layout/AppHeader.vue";
 import AppFooter from "~/components/Layout/AppFooter.vue";
 import SiteFooter from "~/components/Layout/SiteFooter.vue";
@@ -26,11 +31,11 @@ import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {ScrollSmoother} from 'gsap/ScrollSmoother';
 
+const {locale} = useI18n();
+
 let smoother: ScrollSmoother | null = null;
 
-onMounted(() => {
-  gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
-
+const createSmoother = () => {
   // native scrolling is untouched on touch devices — smoothing a thumb-driven
   // scroll fights the platform rather than helping it
   smoother = ScrollSmoother.create({
@@ -41,6 +46,21 @@ onMounted(() => {
     smoothTouch: 0,
     normalizeScroll: false
   });
+};
+
+onMounted(() => {
+  gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+  createSmoother();
+});
+
+// the content div is keyed on the language, so a switch replaces the very
+// element the smoother was given. It has to be rebuilt against the new one.
+watch(locale, async () => {
+  smoother?.kill();
+  smoother = null;
+  await nextTick();
+  createSmoother();
+  ScrollTrigger.refresh();
 });
 
 onBeforeUnmount(() => {

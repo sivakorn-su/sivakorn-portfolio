@@ -13,7 +13,13 @@ import {usePlayInView} from '~/composables/usePlayInView'
  * projection matrices inside each transformer block.
  */
 
-/** every projection this adapter was told to target, in the order they run */
+const {tm} = useI18n()
+
+/**
+ * Projection names, setting keys and values stay in English in both branches:
+ * they are what appears in `adapter_config.json`, and renaming them would make
+ * the page uncheckable against the file it describes.
+ */
 const ATTENTION = [
   {k: 'q_proj', label: 'query'},
   {k: 'k_proj', label: 'key'},
@@ -26,11 +32,54 @@ const MLP = [
   {k: 'down_proj', label: 'down'}
 ]
 
+const copy = tm({
+  en: {
+    sizeLead: 'What ships, against what it rides on',
+    baseName: 'Typhoon OCR 7B',
+    baseNote: 'frozen, not redistributed',
+    baseVal: '≈ 7B parameters',
+    loraName: 'This adapter',
+    loraNote: 'trained, and all that ships',
+    whereLead: 'Where it attaches, inside every block',
+    attention: 'Self-attention',
+    feedForward: 'Feed-forward',
+    labels: {query: 'query', key: 'key', value: 'value', output: 'output', gate: 'gate', up: 'up', down: 'down'},
+    frozen: 'Untouched: the vision tower that looks at the page, the token embeddings, the biases, and every other weight in the model. Seven matrices per block learn Thai handwriting; the rest of what the model knows stays exactly as it was.',
+    settings: {
+      r: 'rank of the trained matrices',
+      lora_alpha: 'how loudly they speak',
+      lora_dropout: 'during training only',
+      bias: 'biases left alone'
+    },
+    note: 'Read from the adapter\'s own adapter_config.json. No DoRA, no rank-stabilised scaling, no quantised variant — a plain LoRA at rank 16, which is the boring choice and the one that made the promotion gate.'
+  },
+  th: {
+    sizeLead: 'สิ่งที่ปล่อยออกไป เทียบกับสิ่งที่มันเกาะอยู่',
+    baseName: 'Typhoon OCR 7B',
+    baseNote: 'แช่แข็งไว้ ไม่ได้แจกจ่ายซ้ำ',
+    baseVal: '≈ 7B parameters',
+    loraName: 'adapter ตัวนี้',
+    loraNote: 'ส่วนที่เทรน และเป็นทั้งหมดที่ปล่อยออกไป',
+    whereLead: 'มันไปเกาะตรงไหน ในทุก block',
+    attention: 'Self-attention',
+    feedForward: 'Feed-forward',
+    labels: {query: 'query', key: 'key', value: 'value', output: 'output', gate: 'gate', up: 'up', down: 'down'},
+    frozen: 'ไม่ถูกแตะเลย: vision tower ที่มองหน้ากระดาษ, token embeddings, bias และ weight อื่นทั้งหมดในโมเดล มีแค่เจ็ด matrix ต่อ block ที่เรียนลายมือไทย ที่เหลือที่โมเดลรู้อยู่แล้วคงเดิมทุกอย่าง',
+    settings: {
+      r: 'rank ของ matrix ที่เทรน',
+      lora_alpha: 'มันพูดดังแค่ไหน',
+      lora_dropout: 'ใช้ตอนเทรนเท่านั้น',
+      bias: 'ไม่แตะ bias'
+    },
+    note: 'อ่านจาก adapter_config.json ของตัวมันเอง ไม่มี DoRA ไม่มี rank-stabilised scaling ไม่มี quantised variant — เป็น LoRA ธรรมดาที่ rank 16 ซึ่งเป็นตัวเลือกที่น่าเบื่อ และเป็นตัวที่ผ่าน promotion gate'
+  }
+})
+
 const SETTINGS = [
-  {k: 'r', v: '16', note: 'rank of the trained matrices'},
-  {k: 'lora_alpha', v: '16', note: 'how loudly they speak'},
-  {k: 'lora_dropout', v: '0.05', note: 'during training only'},
-  {k: 'bias', v: 'none', note: 'biases left alone'}
+  {k: 'r', v: '16'},
+  {k: 'lora_alpha', v: '16'},
+  {k: 'lora_dropout', v: '0.05'},
+  {k: 'bias', v: 'none'}
 ]
 
 const root = ref<HTMLElement | null>(null)
@@ -75,17 +124,17 @@ onBeforeUnmount(() => tl?.kill())
 
 <template>
   <figure ref="root" class="la">
-    <p class="la__lead">What ships, against what it rides on</p>
+    <p class="la__lead">{{ copy.sizeLead }}</p>
     <div class="la__bars">
       <div class="la__bar">
-        <span class="la__bar-name">Typhoon OCR 7B <em>frozen, not redistributed</em></span>
+        <span class="la__bar-name">{{ copy.baseName }} <em>{{ copy.baseNote }}</em></span>
         <span class="la__bar-track">
           <i class="la-bar-fill la-bar-fill--base"></i>
         </span>
-        <span class="la__bar-val">≈ 7B parameters</span>
+        <span class="la__bar-val">{{ copy.baseVal }}</span>
       </div>
       <div class="la__bar">
-        <span class="la__bar-name">This adapter <em>trained, and all that ships</em></span>
+        <span class="la__bar-name">{{ copy.loraName }} <em>{{ copy.loraNote }}</em></span>
         <span class="la__bar-track">
           <i class="la-bar-fill la-bar-fill--lora"></i>
         </span>
@@ -93,13 +142,13 @@ onBeforeUnmount(() => tl?.kill())
       </div>
     </div>
 
-    <p class="la__lead">Where it attaches, inside every block</p>
+    <p class="la__lead">{{ copy.whereLead }}</p>
     <div class="la__block">
       <div class="la__group">
-        <p class="la__group-name">Self-attention</p>
+        <p class="la__group-name">{{ copy.attention }}</p>
         <div class="la__projs">
           <span v-for="p in ATTENTION" :key="p.k" class="la-proj">
-            <code>{{ p.k }}</code><em>{{ p.label }}</em>
+            <code>{{ p.k }}</code><em>{{ copy.labels[p.label as keyof typeof copy.labels] }}</em>
           </span>
         </div>
       </div>
@@ -107,10 +156,10 @@ onBeforeUnmount(() => tl?.kill())
       <span aria-hidden="true" class="la__arrow">→</span>
 
       <div class="la__group">
-        <p class="la__group-name">Feed-forward</p>
+        <p class="la__group-name">{{ copy.feedForward }}</p>
         <div class="la__projs">
           <span v-for="p in MLP" :key="p.k" class="la-proj">
-            <code>{{ p.k }}</code><em>{{ p.label }}</em>
+            <code>{{ p.k }}</code><em>{{ copy.labels[p.label as keyof typeof copy.labels] }}</em>
           </span>
         </div>
       </div>
@@ -123,33 +172,25 @@ onBeforeUnmount(() => tl?.kill())
           <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>
         </svg>
       </span>
-      <p>
-        Untouched: the vision tower that looks at the page, the token embeddings, the biases, and every other
-        weight in the model. Seven matrices per block learn Thai handwriting; the rest of what the model knows
-        stays exactly as it was.
-      </p>
+      <p>{{ copy.frozen }}</p>
     </div>
 
     <div class="la__settings">
       <span v-for="s in SETTINGS" :key="s.k" class="la-setting">
         <code>{{ s.k }}</code>
         <strong>{{ s.v }}</strong>
-        <em>{{ s.note }}</em>
+        <em>{{ copy.settings[s.k as keyof typeof copy.settings] }}</em>
       </span>
     </div>
 
-    <figcaption class="la__note">
-      Read from the adapter's own <code>adapter_config.json</code>. No DoRA, no rank-stabilised scaling, no
-      quantised variant — a plain LoRA at rank 16, which is the boring choice and the one that made the
-      promotion gate.
-    </figcaption>
+    <figcaption class="la__note">{{ copy.note }}</figcaption>
   </figure>
 </template>
 
 <style scoped>
 .la {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
   margin: 0;
@@ -160,7 +201,7 @@ onBeforeUnmount(() => tl?.kill())
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
   font-weight: 600;
 }
 
@@ -183,21 +224,21 @@ onBeforeUnmount(() => tl?.kill())
 .la__bar-name {
   font-size: 0.84rem;
   font-weight: 500;
-  color: #111827;
+  color: var(--ink);
 }
 
 .la__bar-name em {
   display: block;
   font-style: normal;
   font-size: 0.72rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .la__bar-track {
   position: relative;
   height: 1.5rem;
   border-radius: 0.35rem;
-  background: #f6f6fa;
+  background: var(--surface-well);
   overflow: hidden;
 }
 
@@ -208,14 +249,14 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .la-bar-fill--base {
-  background: linear-gradient(90deg, #ddd6fe, #a78bfa);
+  background: linear-gradient(90deg, var(--accent-solid-soft), var(--accent-solid));
 }
 
 /* 190 MB against a 7B model in bf16 is not a bar you can draw to scale and still
    see, so this is a floor, and the numbers beside it carry the real ratio */
 .la-bar-fill--lora {
   width: 2.5%;
-  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  background: linear-gradient(90deg, var(--warn-solid), var(--warn-solid-soft));
 }
 
 .la__bar-val {
@@ -223,7 +264,7 @@ onBeforeUnmount(() => tl?.kill())
   font-variant-numeric: tabular-nums;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--ink-dim);
 }
 
 .la__block {
@@ -235,17 +276,17 @@ onBeforeUnmount(() => tl?.kill())
 
 .la__group {
   flex: 1 1 16rem;
-  border: 1px dashed #ddd6fe;
+  border: 1px dashed var(--accent-line);
   border-radius: 0.6rem;
   padding: 0.8rem;
-  background: #fcfbff;
+  background: var(--accent-fill-soft);
 }
 
 .la__group-name {
   margin: 0 0 0.55rem;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #6d28d9;
+  color: var(--accent-text);
 }
 
 .la__projs {
@@ -258,8 +299,8 @@ onBeforeUnmount(() => tl?.kill())
   display: flex;
   flex-direction: column;
   gap: 0.05rem;
-  border: 1px solid #ede9fe;
-  background: #fff;
+  border: 1px solid var(--accent-fill);
+  background: var(--surface);
   border-radius: 0.45rem;
   padding: 0.35rem 0.55rem;
 }
@@ -268,18 +309,18 @@ onBeforeUnmount(() => tl?.kill())
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.76rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
 }
 
 .la-proj em {
   font-style: normal;
   font-size: 0.68rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .la__arrow {
   align-self: center;
-  color: #c4b5fd;
+  color: var(--accent-dim);
 }
 
 .la__frozen {
@@ -289,7 +330,7 @@ onBeforeUnmount(() => tl?.kill())
   margin-top: 1.1rem;
   padding: 0.9rem 1rem;
   border-radius: 0.6rem;
-  background: #f7f7fa;
+  background: var(--surface-well);
 }
 
 .la__lock {
@@ -300,7 +341,7 @@ onBeforeUnmount(() => tl?.kill())
   width: 1.3rem;
   height: 1.3rem;
   fill: none;
-  stroke: #9ca3af;
+  stroke: var(--ink-faint);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -310,7 +351,7 @@ onBeforeUnmount(() => tl?.kill())
   margin: 0;
   font-size: 0.84rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .la__settings {
@@ -324,45 +365,45 @@ onBeforeUnmount(() => tl?.kill())
   display: flex;
   flex-direction: column;
   gap: 0.05rem;
-  border: 1px solid #f1f1f6;
+  border: 1px solid var(--border-soft);
   border-radius: 0.5rem;
   padding: 0.45rem 0.7rem;
-  background: #fcfcfe;
+  background: var(--surface-sunken);
 }
 
 .la-setting code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.7rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .la-setting strong {
   font-size: 0.95rem;
-  color: #111827;
+  color: var(--ink);
 }
 
 .la-setting em {
   font-style: normal;
   font-size: 0.68rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .la__note {
   margin-top: 1.2rem;
   padding-top: 1rem;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-soft);
   font-size: 0.82rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .la__note code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
-  background: #f5f3ff;
+  background: var(--accent-fill-soft);
   border-radius: 0.3rem;
   padding: 0.05rem 0.3rem;
-  color: #6d28d9;
+  color: var(--accent-text);
 }
 
 @media (max-width: 700px) {

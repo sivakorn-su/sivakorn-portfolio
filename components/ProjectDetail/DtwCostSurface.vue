@@ -27,7 +27,7 @@ onMounted(() => {
   const {cost, path, maxCost} = dtw(base, other)
 
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#ffffff')
+  scene.background = new THREE.Color(themeColor('surface', '#ffffff'))
 
   const camera = new THREE.PerspectiveCamera(42, el.clientWidth / el.clientHeight, 0.1, 100)
   camera.position.set(2.6, 2.4, 3.0)
@@ -44,9 +44,9 @@ onMounted(() => {
 
   const pos = geo.attributes.position as THREE.BufferAttribute
   const colors = new Float32Array(pos.count * 3)
-  const low = new THREE.Color('#a5b4fc')
-  const mid = new THREE.Color('#6366f1')
-  const high = new THREE.Color('#f59e0b')
+  const low = new THREE.Color(themeColor('chart-2', '#a5b4fc'))
+  const mid = new THREE.Color(themeColor('chart-1', '#6366f1'))
+  const high = new THREE.Color(themeColor('warn-solid', '#f59e0b'))
   const tmp = new THREE.Color()
 
   const heightAt = (i: number, j: number) => (cost[i][j] / maxCost) * 1.15
@@ -72,7 +72,7 @@ onMounted(() => {
 
   const wire = new THREE.Mesh(
     geo,
-    new THREE.MeshBasicMaterial({color: '#1f2937', wireframe: true, transparent: true, opacity: 0.12})
+    new THREE.MeshBasicMaterial({color: themeColor('ink-2', '#1f2937'), wireframe: true, transparent: true, opacity: 0.12})
   )
   scene.add(wire)
 
@@ -87,14 +87,14 @@ onMounted(() => {
   const pathLine = new THREE.Line(
     pathGeo,
     // depthTest off: a 1px WebGL line otherwise vanishes into the terrain
-    new THREE.LineBasicMaterial({color: '#047857', depthTest: false, transparent: true})
+    new THREE.LineBasicMaterial({color: themeColor('ok-text', '#047857'), depthTest: false, transparent: true})
   )
   pathLine.renderOrder = 2
   scene.add(pathLine)
 
   const head = new THREE.Mesh(
     new THREE.SphereGeometry(0.06, 16, 16),
-    new THREE.MeshBasicMaterial({color: '#065f46', depthTest: false})
+    new THREE.MeshBasicMaterial({color: themeColor('ok-deep', '#065f46'), depthTest: false})
   )
   head.renderOrder = 3
   head.position.copy(pts[0])
@@ -209,8 +209,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .surface {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   overflow: hidden;
 }
@@ -230,11 +230,11 @@ onBeforeUnmount(() => {
   padding: 1rem 1.25rem 1.25rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
-  border-top: 1px solid #f3f4f6;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
 }
 
 .surface__hint {
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 </style>

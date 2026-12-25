@@ -1,0 +1,269 @@
+/*
+ * The design system, as semantic tokens.
+ *
+ * Every colour on this site resolves through one of these. That is the point:
+ * a hex literal inside a scoped <style> block cannot be reached by a `dark:`
+ * utility, and most of this site's colour lives exactly there, so a token layer
+ * is the only thing that can flip the whole page at once.
+ *
+ * Tokens are named for the JOB, never for the shade. `--accent-text` is violet
+ * text wherever it appears; in light mode that is a dark violet on white, and in
+ * dark mode a pale violet on near-black. Naming by lightness (`--violet-700`)
+ * would force every call site to know which theme it was in, which is the thing
+ * this file exists to avoid.
+ *
+ * The dark block keys on `.dark`, which is what @nuxtjs/color-mode puts on <html>
+ * under @nuxt/ui's configuration (it installs the module with classSuffix: '').
+ * @nuxt/ui also sets Tailwind's darkMode to "class", so `dark:` utilities in
+ * templates key off the same class and the two halves stay in step.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* --- surfaces, from the page backwards ------------------------------- */
+  --c-bg: 249 250 251;
+  --c-surface: 255 255 255;
+  --c-surface-sunken: 251 251 253;
+  --c-surface-well: 244 244 247;
+  --c-surface-raised: 255 255 255;
+
+  /* --- lines ----------------------------------------------------------- */
+  --c-border: 229 231 235;
+  --c-border-soft: 243 244 246;
+  --c-border-strong: 209 213 219;
+
+  /* --- text, strongest to faintest ------------------------------------- */
+  --c-ink: 17 24 39;
+  --c-ink-2: 55 65 81;
+  --c-ink-muted: 75 85 99;
+  --c-ink-dim: 107 114 128;
+  --c-ink-faint: 156 163 175;
+  --c-ink-inverse: 255 255 255;
+  --c-on-solid: 255 255 255;             /* type sitting on a solid accent fill */
+
+  /* --- accent: the brand violet ---------------------------------------- */
+  --c-accent-text: 109 40 217;          /* violet type on a normal surface */
+  --c-accent-text-strong: 91 33 182;   /* violet type on a violet tint */
+  --c-accent-link: 124 58 237;          /* interactive violet */
+  --c-accent-solid: 139 92 246;         /* a filled mark, bar or dot */
+  --c-accent-solid-soft: 167 139 250;    /* the lighter end of a fill */
+  --c-accent-icon: 139 92 246;          /* icon strokes */
+  --c-accent-dim: 196 181 253;           /* decorative, low emphasis */
+  --c-accent-line: 221 214 254;          /* a violet border */
+  --c-accent-line-soft: 237 233 254;     /* a fainter violet border */
+  --c-accent-fill: 237 233 254;          /* a violet tinted panel */
+  --c-accent-fill-soft: 245 243 255;     /* the faintest violet wash */
+
+  /* --- warn: amber, for held, flagged and caveated ---------------------- */
+  --c-warn-text: 180 83 9;
+  --c-warn-text-strong: 146 64 14;
+  --c-warn-solid: 245 158 11;
+  --c-warn-solid-soft: 251 191 36;
+  --c-warn-icon: 217 119 6;
+  --c-warn-dim: 252 211 77;
+  --c-warn-line: 253 230 138;
+  --c-warn-fill: 254 243 199;
+  --c-warn-fill-soft: 255 251 235;
+
+  /* --- danger: a failed check, and nothing else ------------------------- */
+  --c-danger-text: 220 38 38;
+  --c-danger-fill: 254 226 226;
+
+  /* --- info: the cyan used for cache hits and second routes ------------- */
+  --c-info-text: 14 116 144;
+  --c-info-solid: 14 165 233;
+  --c-info-solid-soft: 96 165 250;
+  --c-info-dim: 103 232 249;
+  --c-info-line: 191 219 254;
+  --c-info-fill: 207 250 254;
+  --c-info-fill-soft: 236 254 255;
+
+  /* --- success: used only by the older diagrams ------------------------- */
+  --c-ok-text: 4 120 87;
+  --c-ok-solid: 5 150 105;
+  --c-ok-deep: 6 95 70;
+
+  /* --- chart series, for the diagrams that need unrelated hues ---------- */
+  --c-chart-1: 99 102 241;
+  --c-chart-2: 165 180 252;
+  --c-chart-3: 249 115 22;
+  --c-chart-4: 179 18 63;
+  --c-chart-5: 15 95 87;
+  --c-chart-6: 79 70 229;
+  --c-chart-7: 37 99 235;
+  --c-chart-8: 224 165 32;
+
+  /* --- shadows ---------------------------------------------------------- */
+  --shadow-sm: 0 1px 2px rgb(17 24 39 / 6%);
+  --shadow-md: 0 4px 16px rgb(17 24 39 / 8%);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --c-bg: 12 13 18;
+  --c-surface: 20 22 29;
+  --c-surface-sunken: 26 28 37;
+  --c-surface-well: 33 36 47;
+  --c-surface-raised: 26 28 37;
+
+  --c-border: 43 47 60;
+  --c-border-soft: 33 36 47;
+  --c-border-strong: 60 65 80;
+
+  --c-ink: 238 241 246;
+  --c-ink-2: 223 227 234;
+  --c-ink-muted: 185 191 203;
+  --c-ink-dim: 153 160 174;
+  --c-ink-faint: 118 125 141;
+  --c-ink-inverse: 12 13 18;
+  --c-on-solid: 255 255 255;             /* stays white: the fill under it stays saturated */
+
+  /* roles hold, shades invert: type gets lighter, fills get darker */
+  --c-accent-text: 196 181 253;
+  --c-accent-text-strong: 221 214 254;
+  --c-accent-link: 185 165 251;
+  --c-accent-solid: 139 92 246;
+  --c-accent-solid-soft: 109 79 196;
+  --c-accent-icon: 167 139 250;
+  --c-accent-dim: 134 115 190;
+  --c-accent-line: 61 51 99;
+  --c-accent-line-soft: 46 40 80;
+  --c-accent-fill: 37 31 60;
+  --c-accent-fill-soft: 26 23 41;
+
+  --c-warn-text: 251 191 36;
+  --c-warn-text-strong: 252 211 77;
+  --c-warn-solid: 245 158 11;
+  --c-warn-solid-soft: 196 127 10;
+  --c-warn-icon: 251 191 36;
+  --c-warn-dim: 138 100 16;
+  --c-warn-line: 77 58 14;
+  --c-warn-fill: 51 39 12;
+  --c-warn-fill-soft: 36 28 9;
+
+  --c-danger-text: 248 113 113;
+  --c-danger-fill: 59 29 29;
+
+  --c-info-text: 103 232 249;
+  --c-info-solid: 14 165 233;
+  --c-info-solid-soft: 63 127 196;
+  --c-info-dim: 58 139 156;
+  --c-info-line: 42 69 96;
+  --c-info-fill: 16 50 61;
+  --c-info-fill-soft: 13 36 44;
+
+  --c-ok-text: 52 211 153;
+  --c-ok-solid: 5 150 105;
+  --c-ok-deep: 52 211 153;
+
+  --c-chart-1: 129 140 248;
+  --c-chart-2: 79 70 229;
+  --c-chart-3: 251 146 60;
+  --c-chart-4: 240 100 140;
+  --c-chart-5: 47 160 147;
+  --c-chart-6: 129 140 248;
+  --c-chart-7: 96 165 250;
+  --c-chart-8: 224 165 32;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 45%);
+}
+
+:root {
+  /* Every token above is stored as bare `r g b` channels so Tailwind can
+     apply an opacity modifier to it (`bg-surface/90`). These derive the
+     ready-to-use colour from each triple, which is what the scoped <style>
+     blocks reference. Defining them once here means the dark block only has
+     to restate the channels. */
+  --accent-dim: rgb(var(--c-accent-dim));
+  --accent-fill: rgb(var(--c-accent-fill));
+  --accent-fill-soft: rgb(var(--c-accent-fill-soft));
+  --accent-icon: rgb(var(--c-accent-icon));
+  --accent-line: rgb(var(--c-accent-line));
+  --accent-line-soft: rgb(var(--c-accent-line-soft));
+  --accent-link: rgb(var(--c-accent-link));
+  --accent-solid: rgb(var(--c-accent-solid));
+  --accent-solid-soft: rgb(var(--c-accent-solid-soft));
+  --accent-text: rgb(var(--c-accent-text));
+  --accent-text-strong: rgb(var(--c-accent-text-strong));
+  --bg: rgb(var(--c-bg));
+  --border: rgb(var(--c-border));
+  --border-soft: rgb(var(--c-border-soft));
+  --border-strong: rgb(var(--c-border-strong));
+  --chart-1: rgb(var(--c-chart-1));
+  --chart-2: rgb(var(--c-chart-2));
+  --chart-3: rgb(var(--c-chart-3));
+  --chart-4: rgb(var(--c-chart-4));
+  --chart-5: rgb(var(--c-chart-5));
+  --chart-6: rgb(var(--c-chart-6));
+  --chart-7: rgb(var(--c-chart-7));
+  --chart-8: rgb(var(--c-chart-8));
+  --danger-fill: rgb(var(--c-danger-fill));
+  --danger-text: rgb(var(--c-danger-text));
+  --info-dim: rgb(var(--c-info-dim));
+  --info-fill: rgb(var(--c-info-fill));
+  --info-fill-soft: rgb(var(--c-info-fill-soft));
+  --info-line: rgb(var(--c-info-line));
+  --info-solid: rgb(var(--c-info-solid));
+  --info-solid-soft: rgb(var(--c-info-solid-soft));
+  --info-text: rgb(var(--c-info-text));
+  --ink: rgb(var(--c-ink));
+  --ink-2: rgb(var(--c-ink-2));
+  --ink-dim: rgb(var(--c-ink-dim));
+  --ink-faint: rgb(var(--c-ink-faint));
+  --ink-inverse: rgb(var(--c-ink-inverse));
+  --ink-muted: rgb(var(--c-ink-muted));
+  --ok-deep: rgb(var(--c-ok-deep));
+  --ok-solid: rgb(var(--c-ok-solid));
+  --ok-text: rgb(var(--c-ok-text));
+  --on-solid: rgb(var(--c-on-solid));
+  --surface: rgb(var(--c-surface));
+  --surface-raised: rgb(var(--c-surface-raised));
+  --surface-sunken: rgb(var(--c-surface-sunken));
+  --surface-well: rgb(var(--c-surface-well));
+  --warn-dim: rgb(var(--c-warn-dim));
+  --warn-fill: rgb(var(--c-warn-fill));
+  --warn-fill-soft: rgb(var(--c-warn-fill-soft));
+  --warn-icon: rgb(var(--c-warn-icon));
+  --warn-line: rgb(var(--c-warn-line));
+  --warn-solid: rgb(var(--c-warn-solid));
+  --warn-solid-soft: rgb(var(--c-warn-solid-soft));
+  --warn-text: rgb(var(--c-warn-text));
+  --warn-text-strong: rgb(var(--c-warn-text-strong));
+}
+
+/* the page itself, so nothing shows through as white while the theme is dark */
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/*
+ * Screenshots and exported charts are pictures of a white page. On a dark theme
+ * they glare, and nothing about a token can change what is inside a PNG — so the
+ * honest fix is to frame them: a light plate behind the image, so it reads as a
+ * printed figure on the page rather than a hole cut through it. Light theme needs
+ * no plate, since the page is already that colour.
+ */
+.on-paper {
+  border-radius: 0.5rem;
+}
+
+:root.dark .on-paper {
+  background: #f6f7f9;
+  padding: 0.5rem;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* colour is the only thing that changes on a theme switch; nothing should
+   animate its way there, least of all a page full of scroll-driven panels */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+}

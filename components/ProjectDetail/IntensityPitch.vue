@@ -242,8 +242,8 @@ onBeforeUnmount(() => tl?.revert())
 
 <style scoped>
 .ip {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -265,26 +265,26 @@ onBeforeUnmount(() => tl?.revert())
 }
 
 .ip__stage {
-  color: #9ca3af;
+  color: var(--ink-faint);
   transition: color 0.3s;
 }
 
 .ip__stage.is-on {
-  color: #111827;
+  color: var(--ink);
   font-weight: 600;
 }
 
 .ip__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .ip__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .ip__panels {
@@ -296,7 +296,7 @@ onBeforeUnmount(() => tl?.revert())
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
   margin-bottom: 0.25rem;
 }
 
@@ -304,39 +304,39 @@ onBeforeUnmount(() => tl?.revert())
   width: 100%;
   height: auto;
   display: block;
-  background: #fbfbfd;
+  background: var(--surface-sunken);
   border-radius: 0.375rem;
 }
 
 .ip-axis {
-  stroke: #e5e7eb;
+  stroke: var(--border);
   stroke-width: 1;
 }
 
 .ip-grid {
-  stroke: #eef0f4;
+  stroke: var(--surface-well);
   stroke-width: 1;
 }
 
 .ip__tick {
-  fill: #b6bcc7;
+  fill: var(--ink-faint);
   font-size: 9px;
 }
 
 .ip-wave {
   fill: none;
-  stroke: #4c6ef5;
+  stroke: var(--chart-7);
   stroke-width: 0.9;
 }
 
 .ip-window {
-  fill: #f59e0b;
+  fill: var(--warn-solid);
   opacity: 0;
 }
 
 .ip-intensity {
   fill: none;
-  stroke: #b3123f;
+  stroke: var(--chart-4);
   stroke-width: 2.2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -344,20 +344,20 @@ onBeforeUnmount(() => tl?.revert())
 
 .ip-pitch {
   fill: none;
-  stroke: #0f5f57;
+  stroke: var(--chart-5);
   stroke-width: 2.2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
 .ip-gap__box {
-  fill: #fef3c7;
-  stroke: #fcd34d;
+  fill: var(--warn-fill);
+  stroke: var(--warn-dim);
   stroke-dasharray: 3 3;
 }
 
 .ip-gap__text {
-  fill: #92400e;
+  fill: var(--warn-text-strong);
   font-size: 10px;
   letter-spacing: 0.04em;
 }
@@ -366,17 +366,17 @@ onBeforeUnmount(() => tl?.revert())
   margin-top: 1rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .ip__caption strong {
-  color: #111827;
+  color: var(--ink);
 }
 
 .ip__note {
   display: block;
   margin-top: 0.35rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
   font-size: 0.8rem;
 }
 </style>

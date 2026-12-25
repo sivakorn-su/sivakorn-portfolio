@@ -16,19 +16,19 @@
     >
       <SectionProgress/>
 
-      <div data-flow-section="Who I am">
+      <div :data-flow-section="t('home.whoIAm')">
         <HeroSection></HeroSection>
       </div>
-      <div data-flow-section="Where I have worked">
+      <div :data-flow-section="t('home.whereWorked')">
         <ProjectSlider></ProjectSlider>
       </div>
-      <div data-flow-section="What I build with">
+      <div :data-flow-section="t('home.buildWith')">
         <MainStack></MainStack>
       </div>
-      <div data-flow-section="Certificates">
+      <div :data-flow-section="t('home.certificates')">
         <certificate></certificate>
       </div>
-      <div data-flow-section="Projects">
+      <div :data-flow-section="t('home.projects')">
         <ProjectSection></ProjectSection>
       </div>
     </div>
@@ -39,6 +39,8 @@
 import Certificate from "~/components/AboutUs/Certificate.vue";
 import SectionProgress from "~/components/SectionProgress.vue";
 import GithubContribution from "~/components/GithubContribution.vue";
+
+const {t} = useI18n();
 
 const isLoading = ref(false);
 const isIntroLeaving = ref(false);

@@ -161,11 +161,11 @@ onBeforeUnmount(() => numberAnims.forEach(a => a.pause()))
 
 <style scoped>
 .dtw {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.5rem;
-  color: #111827;
+  color: var(--ink);
 }
 
 .dtw__head {
@@ -184,24 +184,24 @@ onBeforeUnmount(() => numberAnims.forEach(a => a.pause()))
 
 .dtw__sub {
   font-size: 0.9rem;
-  color: #6b7280;
+  color: var(--ink-dim);
   max-width: 46ch;
   line-height: 1.5;
 }
 
 .dtw__replay {
   flex: none;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.35rem 0.85rem;
   font-size: 0.8rem;
-  color: #4b5563;
+  color: var(--ink-muted);
   transition: background 0.2s, color 0.2s;
 }
 
 .dtw__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .dtw__stage {
@@ -211,7 +211,7 @@ onBeforeUnmount(() => numberAnims.forEach(a => a.pause()))
 }
 
 .dtw-link {
-  stroke: #a78bfa;
+  stroke: var(--accent-icon);
   stroke-width: 1;
   opacity: 0;
 }
@@ -224,15 +224,15 @@ onBeforeUnmount(() => numberAnims.forEach(a => a.pause()))
 }
 
 .dtw-curve--ref {
-  stroke: #d97706;
+  stroke: var(--warn-icon);
 }
 
 .dtw-curve--learner {
-  stroke: #0284c7;
+  stroke: var(--info-solid);
 }
 
 .dtw__legend {
-  fill: #9ca3af;
+  fill: var(--ink-faint);
   font-size: 13px;
 }
 
@@ -242,17 +242,17 @@ onBeforeUnmount(() => numberAnims.forEach(a => a.pause()))
   gap: 0.9rem;
   margin: 1rem 0 1.25rem;
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--ink-dim);
 }
 
 .dtw__control input {
   flex: 1;
-  accent-color: #8b5cf6;
+  accent-color: var(--accent-solid);
 }
 
 .dtw__control output {
   font-variant-numeric: tabular-nums;
-  color: #111827;
+  color: var(--ink);
   min-width: 4ch;
 }
 
@@ -265,22 +265,22 @@ onBeforeUnmount(() => numberAnims.forEach(a => a.pause()))
 .dtw__score {
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
-  background: #f9fafb;
+  background: var(--surface-sunken);
   border-left: 3px solid;
 }
 
 .dtw__score--good {
-  border-color: #059669;
+  border-color: var(--ok-solid);
 }
 
 .dtw__score--bad {
-  border-color: #dc2626;
+  border-color: var(--danger-text);
 }
 
 .dtw__score-label {
   display: block;
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--ink-dim);
   margin-bottom: 0.15rem;
 }
 
@@ -294,11 +294,11 @@ onBeforeUnmount(() => numberAnims.forEach(a => a.pause()))
   grid-column: 1 / -1;
   font-size: 0.88rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .dtw__verdict strong {
-  color: #b45309;
+  color: var(--warn-text);
 }
 
 @media (max-width: 640px) {

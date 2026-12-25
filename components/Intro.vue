@@ -55,7 +55,7 @@ onBeforeUnmount(() => ctx?.revert())
             v-for="(name, ni) in names"
             :key="ni"
             :aria-label="name"
-            :class="['name-text text-8xl md:text-9xl font-bold text-gray-800', ni === 1 && 'ml-8 md:ml-10']"
+            :class="['name-text text-8xl md:text-9xl font-bold text-ink', ni === 1 && 'ml-8 md:ml-10']"
         >
           <span
               v-for="(char, ci) in [...name]"
@@ -65,7 +65,7 @@ onBeforeUnmount(() => ctx?.revert())
           ><span class="glyph">{{ char }}</span></span>
         </h1>
 
-        <div class="name-text text-xl text-gray-600 underline">
+        <div class="name-text text-xl text-ink-muted underline">
           <span class="tagline-clip"><span class="tagline">🧑‍💻 Full-Stack Developer</span></span>
         </div>
       </div>
@@ -76,10 +76,9 @@ onBeforeUnmount(() => ctx?.revert())
       >
         <!-- Square (bottom layer) -->
         <rect
-            class="shape"
+            class="shape intro-s1"
             fill="none"
             height="200"
-            stroke="#1E90FF"
             stroke-width="20"
             width="200"
             x="480"
@@ -87,20 +86,18 @@ onBeforeUnmount(() => ctx?.revert())
         />
         <!-- Circle (middle layer) -->
         <circle
-            class="shape"
+            class="shape intro-s2"
             cx="450"
             cy="180"
             fill="none"
             r="100"
-            stroke="#FFD700"
             stroke-width="20"
         />
         <!-- Triangle (top layer) -->
         <path
-            class="shape"
+            class="shape intro-s3"
             d="M300 90 L380 230 L220 230 Z"
             fill="none"
-            stroke="#FF6347"
             stroke-width="20"
         />
       </svg>
@@ -143,4 +140,8 @@ onBeforeUnmount(() => ctx?.revert())
   display: inline-block;
   will-change: transform;
 }
+
+.intro-s1 { stroke: var(--chart-7); }
+.intro-s2 { stroke: var(--chart-8); }
+.intro-s3 { stroke: var(--chart-3); }
 </style>

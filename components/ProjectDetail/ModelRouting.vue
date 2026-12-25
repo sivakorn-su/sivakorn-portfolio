@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, onMounted, ref} from 'vue'
+import {computed,onBeforeUnmount, onMounted, ref} from 'vue'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 
@@ -28,48 +28,79 @@ const D = {x: 600, y: 224, w: 360, h: 76}
 
 const midY = A.y + A.h / 2
 
-const steps = [
-  {
-    title: 'Credits are checked before anything runs',
-    body: 'A request arriving from the OpenWebUI front end hits FastAPI first, where the caller\'s remaining credits are checked and deducted. Doing it here rather than afterwards means a request that cannot be paid for never reaches a model at all.'
-  },
-  {
-    title: 'One API in front of every model',
-    body: 'LiteLLM presents a single OpenAI-compatible surface to everything upstream. Which model serves a request becomes a routing decision rather than a change in the code that called it.'
-  },
-  {
-    title: 'Hosted for breadth, self-hosted for the rest',
-    body: 'OpenRouter covers the long tail of hosted models without a separate integration each time. Traffic that should stay in-house goes to a self-hosted vLLM instead.'
-  },
-  {
-    title: 'A retrieval prompt is mostly passages',
-    body: 'System instructions and the passages retrieval returned are the bulk of every request. The question itself is a short tail on the end, and all of it has to be processed before the first token of an answer appears.'
-  },
-  {
-    title: 'Prefix caching stops at the first difference',
-    body: 'A prefix cache can only reuse a prompt that starts identically. Retrieval rarely obliges: ask something else and different passages come back, in a different order, so everything from the first changed token onwards is computed again, even the passages already seen.'
-  },
-  {
-    title: 'LMCache reuses a block wherever it sits',
-    body: 'CacheBlend lifts reuse past the prefix, matching cached KV blocks at any position in the prompt and recomputing only the tokens needed to keep the answer coherent. A passage processed yesterday in second place is still a cache hit today in third.'
-  },
-  {
-    title: 'And it keeps those caches outside the engine',
-    body: 'LMCache runs as its own layer with a tiered store behind it, spilling from GPU and CPU memory out to local disk and remote backends. Caches outlive the request that built them, survive the engine restarting, and are shared between serving instances. Long-context, multi-turn and retrieval workloads are exactly what it is built for.'
-  }
-]
-
-const LAST = steps.length - 1
+const {tm} = useI18n()
 
 /**
- * The same prompt under three regimes. Widths are proportions of one prompt, not
- * token counts — the shape is the argument, the numbers would be invented.
+ * Product names (LiteLLM, vLLM, OpenRouter, LMCache, CacheBlend, FastAPI,
+ * OpenWebUI) and the prompt-part labels are identical in both branches: they name
+ * real components and real pieces of a real prompt.
  */
-const promptRows = [
+const copy = tm({
+  en: {
+    steps: [
+      {title: 'Credits are checked before anything runs', body: "A request arriving from the OpenWebUI front end hits FastAPI first, where the caller's remaining credits are checked and deducted. Doing it here rather than afterwards means a request that cannot be paid for never reaches a model at all."},
+      {title: 'One API in front of every model', body: 'LiteLLM presents a single OpenAI-compatible surface to everything upstream. Which model serves a request becomes a routing decision rather than a change in the code that called it.'},
+      {title: 'Hosted for breadth, self-hosted for the rest', body: 'OpenRouter covers the long tail of hosted models without a separate integration each time. Traffic that should stay in-house goes to a self-hosted vLLM instead.'},
+      {title: 'A retrieval prompt is mostly passages', body: 'System instructions and the passages retrieval returned are the bulk of every request. The question itself is a short tail on the end, and all of it has to be processed before the first token of an answer appears.'},
+      {title: 'Prefix caching stops at the first difference', body: 'A prefix cache can only reuse a prompt that starts identically. Retrieval rarely obliges: ask something else and different passages come back, in a different order, so everything from the first changed token onwards is computed again, even the passages already seen.'},
+      {title: 'LMCache reuses a block wherever it sits', body: 'CacheBlend lifts reuse past the prefix, matching cached KV blocks at any position in the prompt and recomputing only the tokens needed to keep the answer coherent. A passage processed yesterday in second place is still a cache hit today in third.'},
+      {title: 'And it keeps those caches outside the engine', body: 'LMCache runs as its own layer with a tiered store behind it, spilling from GPU and CPU memory out to local disk and remote backends. Caches outlive the request that built them, survive the engine restarting, and are shared between serving instances. Long-context, multi-turn and retrieval workloads are exactly what it is built for.'}
+    ],
+    rowNames: ['First question', 'New question, prefix caching alone', 'The same question, with LMCache'],
+    rowNotes: ['nothing to reuse yet', 'retrieval returned C then A, so reuse ends at the system prompt', 'passage A is a hit in its new position'],
+    tiers: ['GPU and CPU memory', 'Local disk', 'Remote backends'],
+    quota: 'Quota check',
+    quotaSub: 'FastAPI · credits',
+    oneApi: 'one API surface',
+    hosted: 'hosted models',
+    selfHosted: 'self-hosted',
+    lmcacheSub: 'non-prefix KV reuse · tiered store',
+    barsTitle: 'What vLLM has to compute, per request',
+    legendCompute: 'computed now',
+    legendGpu: 'prefix cache hit',
+    legendLm: 'LMCache hit',
+    tiersTitle: 'Where LMCache keeps them',
+    note: "Bar lengths are illustrative. LMCache's own comparison demo, two vLLM instances sharing a cached document through a local SSD, reports its engine running almost six times faster than stock vLLM on that workload — their measurement on their hardware, not a figure from this platform."
+  },
+  th: {
+    steps: [
+      {title: 'เครดิตถูกตรวจก่อนอะไรจะเริ่มรัน', body: 'คำขอที่มาจากหน้าบ้าน OpenWebUI ชน FastAPI ก่อน ตรงนั้นเครดิตที่เหลือของผู้เรียกจะถูกตรวจและหัก ทำตรงนี้แทนที่จะทำทีหลังแปลว่าคำขอที่จ่ายไม่ไหวจะไปไม่ถึงโมเดลเลย'},
+      {title: 'API เดียวอยู่หน้าโมเดลทุกตัว', body: 'LiteLLM ยื่นหน้าตาแบบ OpenAI-compatible เดียวให้ทุกอย่างที่อยู่ฝั่งบน เรื่องว่าโมเดลไหนจะรับคำขอจึงกลายเป็นการตัดสินใจเรื่อง routing แทนที่จะเป็นการแก้โค้ดที่เรียกมัน'},
+      {title: 'hosted ไว้กว้าง รันเองไว้ที่เหลือ', body: 'OpenRouter ครอบหางยาวของโมเดลแบบ hosted โดยไม่ต้องต่อ integration ใหม่ทุกครั้ง ส่วน traffic ที่ควรอยู่ในบ้านก็ไปที่ vLLM ที่รันเองแทน'},
+      {title: 'prompt แบบ retrieval ส่วนใหญ่คือย่อหน้า', body: 'คำสั่งระบบกับย่อหน้าที่ retrieval คืนมาคือเนื้อหลักของทุกคำขอ ตัวคำถามเองเป็นหางสั้นๆ ท้ายสุด และทั้งหมดนั้นต้องถูกประมวลผลก่อนที่ token แรกของคำตอบจะโผล่'},
+      {title: 'prefix caching หยุดที่จุดต่างจุดแรก', body: 'prefix cache ใช้ซ้ำได้เฉพาะ prompt ที่ขึ้นต้นเหมือนกันเป๊ะ ซึ่ง retrieval แทบไม่เคยให้: ถามอย่างอื่นก็ได้ย่อหน้าคนละชุด เรียงคนละลำดับ ทุกอย่างตั้งแต่ token แรกที่ต่างไปจึงถูกคำนวณใหม่ทั้งหมด แม้แต่ย่อหน้าที่เคยเห็นแล้ว'},
+      {title: 'LMCache ใช้ block ซ้ำได้ไม่ว่ามันอยู่ตรงไหน', body: 'CacheBlend ยกการใช้ซ้ำให้พ้นข้อจำกัดเรื่อง prefix ด้วยการจับคู่ KV block ที่ cache ไว้ที่ตำแหน่งไหนก็ได้ใน prompt แล้วคำนวณใหม่เฉพาะ token ที่จำเป็นต่อความต่อเนื่องของคำตอบ ย่อหน้าที่ประมวลผลไปเมื่อวานในลำดับที่สอง วันนี้อยู่ลำดับที่สามก็ยังเป็น cache hit'},
+      {title: 'และมันเก็บ cache เหล่านั้นไว้นอกตัว engine', body: 'LMCache รันเป็นชั้นของตัวเองโดยมี store แบบหลายชั้นอยู่ข้างหลัง ล้นจากหน่วยความจำ GPU และ CPU ออกไปที่ดิสก์และ backend ระยะไกล cache อยู่ได้นานกว่าคำขอที่สร้างมัน รอดจากการ restart engine และแชร์กันได้ระหว่าง instance ที่เสิร์ฟอยู่ งานแบบ long-context, multi-turn และ retrieval คือสิ่งที่มันถูกสร้างมาเพื่อพอดี'}
+    ],
+    rowNames: ['คำถามแรก', 'คำถามใหม่ ใช้แค่ prefix caching', 'คำถามเดียวกัน แต่มี LMCache'],
+    rowNotes: ['ยังไม่มีอะไรให้ใช้ซ้ำ', 'retrieval คืน C มาก่อน A การใช้ซ้ำจึงจบที่ system prompt', 'passage A เป็น hit ในตำแหน่งใหม่ของมัน'],
+    tiers: ['หน่วยความจำ GPU และ CPU', 'ดิสก์ในเครื่อง', 'backend ระยะไกล'],
+    quota: 'ตรวจโควตา',
+    quotaSub: 'FastAPI · เครดิต',
+    oneApi: 'หน้าตา API เดียว',
+    hosted: 'โมเดลแบบ hosted',
+    selfHosted: 'รันเอง',
+    lmcacheSub: 'ใช้ KV ซ้ำโดยไม่ต้องเป็น prefix · store หลายชั้น',
+    barsTitle: 'สิ่งที่ vLLM ต้องคำนวณ ต่อหนึ่งคำขอ',
+    legendCompute: 'คำนวณตอนนี้',
+    legendGpu: 'prefix cache hit',
+    legendLm: 'LMCache hit',
+    tiersTitle: 'LMCache เก็บมันไว้ที่ไหน',
+    note: 'ความยาวแท่งเป็นภาพประกอบ ส่วน demo เปรียบเทียบของ LMCache เอง ที่ให้ vLLM สองตัวแชร์เอกสารที่ cache ไว้ผ่าน SSD ในเครื่อง รายงานว่า engine ของมันเร็วกว่า vLLM เปล่าๆ เกือบหกเท่าบนงานนั้น — เป็นการวัดของเขาบนเครื่องของเขา ไม่ใช่ตัวเลขจากแพลตฟอร์มนี้'
+  }
+})
+
+const steps = computed(() => copy.value.steps)
+const LAST = steps.value.length - 1
+
+/**
+ * The three prompts, as bar rows. Segment labels name real parts of a real
+ * prompt, so they stay in English; only the row's name and its note describe
+ * what is happening and are translated.
+ */
+const ROW_SHAPE = [
   {
     key: 'first',
-    name: 'First question',
-    note: 'nothing to reuse yet',
     segs: [
       {label: 'system prompt', w: 22, state: 'compute'},
       {label: 'passage A', w: 29, state: 'compute'},
@@ -79,8 +110,6 @@ const promptRows = [
   },
   {
     key: 'prefix',
-    name: 'New question, prefix caching alone',
-    note: 'retrieval returned C then A, so reuse ends at the system prompt',
     segs: [
       {label: 'system prompt', w: 22, state: 'gpu'},
       {label: 'passage C', w: 29, state: 'compute'},
@@ -90,8 +119,6 @@ const promptRows = [
   },
   {
     key: 'lmcache',
-    name: 'The same question, with LMCache',
-    note: 'passage A is a hit in its new position',
     segs: [
       {label: 'system prompt', w: 22, state: 'gpu'},
       {label: 'passage C', w: 29, state: 'compute'},
@@ -101,7 +128,13 @@ const promptRows = [
   }
 ]
 
-const tiers = ['GPU and CPU memory', 'Local disk', 'Remote backends']
+const promptRows = computed(() => ROW_SHAPE.map((r, i) => ({
+  ...r,
+  name: copy.value.rowNames[i],
+  note: copy.value.rowNotes[i]
+})))
+
+const tiers = computed(() => copy.value.tiers)
 
 const root = ref<HTMLElement | null>(null)
 let mm: gsap.MatchMedia | null = null
@@ -236,36 +269,36 @@ onBeforeUnmount(() => {
         <g class="mr-node">
           <rect :height="A.h" :width="A.w" :x="A.x" :y="A.y" class="mr-node__box" rx="12"/>
           <rect :height="A.h" :width="A.w" :x="A.x" :y="A.y" class="mr-node__glow" rx="12"/>
-          <text :x="A.x + A.w / 2" :y="A.y + 38" class="mr-node__label" text-anchor="middle">Quota check</text>
-          <text :x="A.x + A.w / 2" :y="A.y + 60" class="mr-node__sub" text-anchor="middle">FastAPI · credits</text>
+          <text :x="A.x + A.w / 2" :y="A.y + 38" class="mr-node__label" text-anchor="middle">{{ copy.quota }}</text>
+          <text :x="A.x + A.w / 2" :y="A.y + 60" class="mr-node__sub" text-anchor="middle">{{ copy.quotaSub }}</text>
         </g>
 
         <g class="mr-node">
           <rect :height="B.h" :width="B.w" :x="B.x" :y="B.y" class="mr-node__box" rx="12"/>
           <rect :height="B.h" :width="B.w" :x="B.x" :y="B.y" class="mr-node__glow" rx="12"/>
           <text :x="B.x + B.w / 2" :y="B.y + 38" class="mr-node__label" text-anchor="middle">LiteLLM</text>
-          <text :x="B.x + B.w / 2" :y="B.y + 60" class="mr-node__sub" text-anchor="middle">one API surface</text>
+          <text :x="B.x + B.w / 2" :y="B.y + 60" class="mr-node__sub" text-anchor="middle">{{ copy.oneApi }}</text>
         </g>
 
         <g class="mr-node mr-node--hosted">
           <rect :height="C1.h" :width="C1.w" :x="C1.x" :y="C1.y" class="mr-node__box" rx="12"/>
           <rect :height="C1.h" :width="C1.w" :x="C1.x" :y="C1.y" class="mr-node__glow" rx="12"/>
           <text :x="C1.x + C1.w / 2" :y="C1.y + 32" class="mr-node__label" text-anchor="middle">OpenRouter</text>
-          <text :x="C1.x + C1.w / 2" :y="C1.y + 54" class="mr-node__sub" text-anchor="middle">hosted models</text>
+          <text :x="C1.x + C1.w / 2" :y="C1.y + 54" class="mr-node__sub" text-anchor="middle">{{ copy.hosted }}</text>
         </g>
 
         <g class="mr-node mr-node--inhouse">
           <rect :height="C2.h" :width="C2.w" :x="C2.x" :y="C2.y" class="mr-node__box" rx="12"/>
           <rect :height="C2.h" :width="C2.w" :x="C2.x" :y="C2.y" class="mr-node__glow" rx="12"/>
           <text :x="C2.x + C2.w / 2" :y="C2.y + 32" class="mr-node__label" text-anchor="middle">vLLM</text>
-          <text :x="C2.x + C2.w / 2" :y="C2.y + 54" class="mr-node__sub" text-anchor="middle">self-hosted</text>
+          <text :x="C2.x + C2.w / 2" :y="C2.y + 54" class="mr-node__sub" text-anchor="middle">{{ copy.selfHosted }}</text>
         </g>
 
         <g class="mr-node mr-node--lmcache">
           <rect :height="D.h" :width="D.w" :x="D.x" :y="D.y" class="mr-node__box" rx="12"/>
           <rect :height="D.h" :width="D.w" :x="D.x" :y="D.y" class="mr-node__glow" rx="12"/>
           <text :x="D.x + D.w / 2" :y="D.y + 32" class="mr-node__label" text-anchor="middle">LMCache</text>
-          <text :x="D.x + D.w / 2" :y="D.y + 54" class="mr-node__sub" text-anchor="middle">non-prefix KV reuse · tiered store
+          <text :x="D.x + D.w / 2" :y="D.y + 54" class="mr-node__sub" text-anchor="middle">{{ copy.lmcacheSub }}
           </text>
         </g>
       </svg>
@@ -280,11 +313,11 @@ onBeforeUnmount(() => {
 
     <div class="mr__kv">
       <div class="mr__kv-head">
-        <p class="mr__kv-lead">What vLLM has to compute, per request</p>
+        <p class="mr__kv-lead">{{ copy.barsTitle }}</p>
         <p class="mr__legend">
-          <span class="mr__legend-item"><i class="mr__sw mr__sw--compute"></i>computed now</span>
-          <span class="mr__legend-item"><i class="mr__sw mr__sw--gpu"></i>prefix cache hit</span>
-          <span class="mr__legend-item"><i class="mr__sw mr__sw--lm"></i>LMCache hit</span>
+          <span class="mr__legend-item"><i class="mr__sw mr__sw--compute"></i>{{ copy.legendCompute }}</span>
+          <span class="mr__legend-item"><i class="mr__sw mr__sw--gpu"></i>{{ copy.legendGpu }}</span>
+          <span class="mr__legend-item"><i class="mr__sw mr__sw--lm"></i>{{ copy.legendLm }}</span>
         </p>
       </div>
 
@@ -307,25 +340,21 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="mr__tiers">
-        <p class="mr__kv-lead">Where LMCache keeps them</p>
+        <p class="mr__kv-lead">{{ copy.tiersTitle }}</p>
         <div class="mr__tier-list">
           <span v-for="tier in tiers" :key="tier" class="mr__tier">{{ tier }}</span>
         </div>
       </div>
     </div>
 
-    <figcaption class="mr__note">
-      Bar lengths are illustrative. LMCache's own comparison demo, two vLLM instances sharing a cached document
-      through a local SSD, reports its engine running almost six times faster than stock vLLM on that workload —
-      their measurement on their hardware, not a figure from this platform.
-    </figcaption>
+    <figcaption class="mr__note">{{ copy.note }}</figcaption>
   </figure>
 </template>
 
 <style scoped>
 .mr {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -338,40 +367,40 @@ onBeforeUnmount(() => {
 
 .mr__link {
   fill: none;
-  stroke: #c4b5fd;
+  stroke: var(--accent-dim);
   stroke-width: 2.5;
   stroke-linecap: round;
 }
 
 .mr__link--down {
-  stroke: #67e8f9;
+  stroke: var(--info-dim);
 }
 
 .mr-node__box {
-  fill: #fff;
-  stroke: #e5e7eb;
+  fill: var(--on-solid);
+  stroke: var(--border);
   stroke-width: 1.5;
 }
 
 .mr-node__glow {
-  fill: #f5f3ff;
-  stroke: #7c3aed;
+  fill: var(--accent-fill-soft);
+  stroke: var(--accent-link);
   stroke-width: 1.8;
 }
 
 .mr-node--lmcache .mr-node__glow {
-  fill: #ecfeff;
-  stroke: #0891b2;
+  fill: var(--info-fill-soft);
+  stroke: var(--info-text);
 }
 
 .mr-node__label {
-  fill: #111827;
+  fill: var(--ink);
   font-size: 18px;
   font-weight: 600;
 }
 
 .mr-node__sub {
-  fill: #6b7280;
+  fill: var(--ink-dim);
   font-size: 13px;
 }
 
@@ -388,7 +417,7 @@ onBeforeUnmount(() => {
   display: block;
   font-size: 0.9rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .mr__panel + .mr__panel {
@@ -406,7 +435,7 @@ onBeforeUnmount(() => {
 
 .mr__panel-title {
   display: block;
-  color: #111827;
+  color: var(--ink);
   font-weight: 600;
   margin-bottom: 0.2rem;
 }
@@ -415,7 +444,7 @@ onBeforeUnmount(() => {
 .mr__kv {
   margin-top: 1.2rem;
   padding-top: 1rem;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-soft);
 }
 
 .mr__kv-head {
@@ -430,7 +459,7 @@ onBeforeUnmount(() => {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
   margin: 0 0 0.7rem;
 }
 
@@ -440,7 +469,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   margin: 0 0 0.7rem;
   font-size: 0.74rem;
-  color: #6b7280;
+  color: var(--ink-dim);
 }
 
 .mr__legend-item {
@@ -457,17 +486,17 @@ onBeforeUnmount(() => {
 }
 
 .mr__sw--compute {
-  background: #ddd6fe;
+  background: var(--accent-line);
 }
 
 .mr__sw--gpu {
-  background: repeating-linear-gradient(-45deg, #f5f3ff, #f5f3ff 4px, #ede9fe 4px, #ede9fe 8px);
-  border: 1px dashed #c4b5fd;
+  background: repeating-linear-gradient(-45deg, var(--accent-fill-soft), var(--accent-fill-soft) 4px, var(--accent-solid-soft) 4px, var(--accent-solid-soft) 8px);
+  border: 1px dashed var(--accent-dim);
 }
 
 .mr__sw--lm {
-  background: repeating-linear-gradient(-45deg, #ecfeff, #ecfeff 4px, #cffafe 4px, #cffafe 8px);
-  border: 1px dashed #67e8f9;
+  background: repeating-linear-gradient(-45deg, var(--info-fill-soft), var(--info-fill-soft) 4px, var(--info-solid-soft) 4px, var(--info-solid-soft) 8px);
+  border: 1px dashed var(--info-dim);
 }
 
 .mr__kv-row {
@@ -483,14 +512,14 @@ onBeforeUnmount(() => {
 
 .mr__kv-name {
   font-size: 0.82rem;
-  color: #374151;
+  color: var(--ink-2);
 }
 
 .mr__kv-note {
   display: block;
   font-style: normal;
   font-size: 0.74rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
   line-height: 1.4;
   margin-top: 0.1rem;
 }
@@ -508,35 +537,35 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f9fafb;
+  background: var(--surface-sunken);
 }
 
 .mr__kv-fill {
   position: absolute;
   inset: 0;
-  background: #ddd6fe;
+  background: var(--accent-line);
 }
 
 .mr__kv-seg.is-ask .mr__kv-fill {
-  background: #fde68a;
+  background: var(--warn-line);
 }
 
 /* hatched rather than filled: nothing was computed for this stretch */
 .mr__kv-seg.is-gpu {
-  background: repeating-linear-gradient(-45deg, #f5f3ff, #f5f3ff 6px, #ede9fe 6px, #ede9fe 12px);
-  border: 1px dashed #c4b5fd;
+  background: repeating-linear-gradient(-45deg, var(--accent-fill-soft), var(--accent-fill-soft) 6px, var(--accent-solid-soft) 6px, var(--accent-solid-soft) 12px);
+  border: 1px dashed var(--accent-dim);
 }
 
 .mr__kv-seg.is-lm {
-  background: repeating-linear-gradient(-45deg, #ecfeff, #ecfeff 6px, #cffafe 6px, #cffafe 12px);
-  border: 1px dashed #67e8f9;
+  background: repeating-linear-gradient(-45deg, var(--info-fill-soft), var(--info-fill-soft) 6px, var(--info-solid-soft) 6px, var(--info-solid-soft) 12px);
+  border: 1px dashed var(--info-dim);
 }
 
 .mr__kv-seg em {
   position: relative;
   font-style: normal;
   font-size: 0.72rem;
-  color: #4b5563;
+  color: var(--ink-muted);
   padding: 0 0.4rem;
   white-space: nowrap;
   overflow: hidden;
@@ -544,12 +573,12 @@ onBeforeUnmount(() => {
 }
 
 .mr__kv-seg.is-gpu em {
-  color: #6d28d9;
+  color: var(--accent-text);
   font-weight: 600;
 }
 
 .mr__kv-seg.is-lm em {
-  color: #0e7490;
+  color: var(--info-text);
   font-weight: 600;
 }
 
@@ -564,9 +593,9 @@ onBeforeUnmount(() => {
 }
 
 .mr__tier {
-  border: 1px dashed #67e8f9;
-  background: #ecfeff;
-  color: #0e7490;
+  border: 1px dashed var(--info-dim);
+  background: var(--info-fill-soft);
+  color: var(--info-text);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
@@ -577,7 +606,7 @@ onBeforeUnmount(() => {
   margin-top: 1rem;
   font-size: 0.8rem;
   line-height: 1.6;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 @media (max-width: 767px) {

@@ -7,6 +7,8 @@ import 'swiper/css/pagination';
 import {Autoplay, EffectCards, Pagination} from 'swiper/modules';
 import {Swiper, SwiperSlide} from "swiper/vue";
 
+const {t} = useI18n()
+
 // Define props and data if needed
 const swiperModules = [Pagination, EffectCards, Autoplay];
 
@@ -59,11 +61,11 @@ const hobby2 = [
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto px-6 text-black justify-center items-center">
+  <div class="max-w-7xl mx-auto px-6 text-ink justify-center items-center">
     <div class="py-16">
       <!-- Header Section with Animated Emojis -->
       <h1 class="text-5xl font-medium leading-tight mb-12 text-center animate-bounce">
-        🎨 My Creative Hobbies 🎯
+        {{ t('common.hobbies') }}
       </h1>
 
       <!-- Carousel Container with improved spacing -->

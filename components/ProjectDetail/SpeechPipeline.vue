@@ -3,6 +3,8 @@ import {onBeforeUnmount, ref} from 'vue'
 import {createTimeline, utils} from 'animejs'
 import {usePlayInView} from '~/composables/usePlayInView'
 
+const colorMode = useColorMode()
+
 /**
  * What one recording turns into on its way through the pipeline: the raw
  * waveform, the spectrogram Praat draws from it, and the word boundaries the
@@ -74,14 +76,18 @@ const columns = Array.from({length: COLS}, (_, c) => {
   }
 })
 
+// quiet surface → indigo → amber. The cold end is the page's own surface rather
+// than a fixed white, so the spectrogram reads on either theme
+const INDIGO: [number, number, number] = [165, 155, 235]
+const AMBER: [number, number, number] = [245, 150, 25]
+
 const heat = (v: number) => {
-  // white → indigo → amber, so it reads on a light page
-  if (v < 0.45) {
-    const k = v / 0.45
-    return `rgb(${Math.round(255 - k * 90)}, ${Math.round(255 - k * 100)}, ${Math.round(255 - k * 20)})`
-  }
-  const k = (v - 0.45) / 0.55
-  return `rgb(${Math.round(165 + k * 80)}, ${Math.round(155 - k * 5)}, ${Math.round(235 - k * 210)})`
+  // read so a theme change re-renders the cells; the ramp is measured, not reactive
+  void colorMode.value
+  const neutral = rampNeutral()
+  return v < 0.45
+      ? mixFromNeutral(INDIGO, v / 0.45, neutral)
+      : mixFromNeutral(AMBER, (v - 0.45) / 0.55, INDIGO)
 }
 
 const root = ref<HTMLElement | null>(null)
@@ -173,7 +179,7 @@ onBeforeUnmount(() => tl?.revert())
 
       <g :transform="`translate(0, ${WAVE_H + 20})`">
         <text class="sp__axis" x="0" y="-4">spectrogram</text>
-        <rect :height="SPEC_H" :width="W" fill="#fbfbfd" y="0"/>
+        <rect :height="SPEC_H" :width="W" class="sp-specbg" y="0"/>
         <g v-for="(col, ci) in columns" :key="ci" class="sp-col">
           <rect v-for="(b, bi) in col.bins" :key="bi" :fill="heat(b.v)" :height="b.h" :width="col.w" :x="col.x"
                 :y="b.y"/>
@@ -200,8 +206,8 @@ onBeforeUnmount(() => tl?.revert())
 
 <style scoped>
 .sp {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -223,26 +229,26 @@ onBeforeUnmount(() => tl?.revert())
 }
 
 .sp__stage {
-  color: #9ca3af;
+  color: var(--ink-faint);
   transition: color 0.3s;
 }
 
 .sp__stage.is-on {
-  color: #111827;
+  color: var(--ink);
   font-weight: 600;
 }
 
 .sp__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .sp__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .sp__svg {
@@ -252,7 +258,7 @@ onBeforeUnmount(() => tl?.revert())
 }
 
 .sp__axis {
-  fill: #9ca3af;
+  fill: var(--ink-faint);
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -260,19 +266,19 @@ onBeforeUnmount(() => tl?.revert())
 
 .sp-wave {
   fill: none;
-  stroke: #0284c7;
+  stroke: var(--info-solid);
   stroke-width: 1.2;
   stroke-linejoin: round;
 }
 
 .sp-word__box {
-  fill: #ede9fe;
-  stroke: #a78bfa;
+  fill: var(--accent-dim);
+  stroke: var(--accent-icon);
   stroke-width: 1;
 }
 
 .sp-word__label {
-  fill: #5b21b6;
+  fill: var(--accent-text-strong);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0;
@@ -282,13 +288,15 @@ onBeforeUnmount(() => tl?.revert())
   margin-top: 0.9rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .sp__note {
   display: block;
   margin-top: 0.35rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
   font-size: 0.8rem;
 }
+
+.sp-specbg { fill: var(--surface-sunken); }
 </style>
