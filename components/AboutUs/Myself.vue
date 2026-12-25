@@ -62,6 +62,11 @@ const copy = tm({
 
 const LINE = computed(() => copy.value.line as Word[])
 
+// read at build time, not once, so each rebuild picks up the current theme
+const DIM = () => themeColor('border-strong', '#c8ccd4')
+const LIT = () => themeColor('ink', '#111827')
+const ACCENT = () => themeColor('accent-link', '#7c3aed')
+
 const colorMode = useColorMode()
 const root = ref<HTMLElement | null>(null)
 let mm: gsap.MatchMedia | null = null
