@@ -4,7 +4,6 @@
          that wrapper, and position:fixed inside a transformed ancestor anchors
          to the ancestor instead of the viewport -->
     <AppHeader/>
-    <AppFooter/>
 
     <div id="smooth-wrapper">
       <!-- keyed on the language: a word reveal replaces its element's children
@@ -15,7 +14,7 @@
       <div id="smooth-content" :key="locale">
         <slot/>
         <!-- the page-end footer belongs in the scrolled content, unlike the
-             floating chat button above, which is fixed and must stay outside -->
+             header above, which is fixed and must stay outside -->
         <SiteFooter/>
       </div>
     </div>
@@ -25,7 +24,6 @@
 <script lang="ts" setup>
 import {nextTick, onBeforeUnmount, onMounted, watch} from 'vue';
 import AppHeader from "~/components/Layout/AppHeader.vue";
-import AppFooter from "~/components/Layout/AppFooter.vue";
 import SiteFooter from "~/components/Layout/SiteFooter.vue";
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';

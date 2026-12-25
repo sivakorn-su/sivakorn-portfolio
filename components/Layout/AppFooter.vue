@@ -19,4 +19,11 @@
   </footer>
 </template>
 <script lang="ts" setup>
+/**
+ * The floating chat button. Switched off: nothing mounts this.
+ *
+ * ChatComponent calls Gemini from the browser, which means handing the API key
+ * to every visitor. Before mounting this in layouts/default.vue again, move that
+ * call into a server route and keep the key out of `runtimeConfig.public`.
+ */
 </script>
