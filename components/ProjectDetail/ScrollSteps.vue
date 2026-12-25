@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
 .ss__hint {
   display: none;
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
   margin-bottom: 0.75rem;
 }
 
@@ -137,8 +137,8 @@ onBeforeUnmount(() => {
 }
 
 .ss__pane {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
 .ss__pane-tag {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #7c3aed;
+  color: var(--accent-link);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   margin-bottom: 0.4rem;
@@ -155,14 +155,14 @@ onBeforeUnmount(() => {
 .ss__pane-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
   margin-bottom: 0.5rem;
 }
 
 .ss__pane-body {
   font-size: 0.95rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
   margin-bottom: 1rem;
 }
 
@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
   top: 0.9rem;
   bottom: 0.9rem;
   width: 2px;
-  background: #e5e7eb;
+  background: var(--border);
 }
 
 .ss__fill {
@@ -277,15 +277,15 @@ onBeforeUnmount(() => {
   justify-content: center;
   font-size: 0.75rem;
   font-weight: 700;
-  background: #fff;
-  border: 2px solid #d1d5db;
-  color: #6b7280;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  color: var(--ink-dim);
   transition: background 0.3s, border-color 0.3s, color 0.3s, box-shadow 0.3s;
 }
 
 .ss__stop.is-done .ss__dot {
-  border-color: #7c3aed;
-  color: #7c3aed;
+  border-color: var(--accent-link);
+  color: var(--accent-link);
 }
 
 .ss__stop.is-active .ss__dot {
@@ -302,7 +302,7 @@ onBeforeUnmount(() => {
 
 .ss__stop-tag {
   font-size: 0.68rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -310,7 +310,7 @@ onBeforeUnmount(() => {
 .ss__stop-title {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
 }
 
 .ss.is-scrubbed .ss__panes {

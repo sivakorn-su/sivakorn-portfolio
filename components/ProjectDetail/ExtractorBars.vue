@@ -89,8 +89,8 @@ onBeforeUnmount(() => tl?.revert())
 
 <style scoped>
 .xb {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem 1.25rem 1rem;
 }
@@ -105,20 +105,20 @@ onBeforeUnmount(() => tl?.revert())
 .xb__title {
   font-size: 1rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
 }
 
 .xb__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .xb__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .xb__legend {
@@ -126,7 +126,7 @@ onBeforeUnmount(() => tl?.revert())
   flex-wrap: wrap;
   gap: 1rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
   margin-bottom: 1rem;
 }
 
@@ -149,7 +149,7 @@ onBeforeUnmount(() => tl?.revert())
 }
 
 .xb-row--chosen {
-  background: #faf5ff;
+  background: var(--accent-fill-soft);
 }
 
 .xb-row__head {
@@ -162,21 +162,21 @@ onBeforeUnmount(() => tl?.revert())
 .xb-row__model {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
 }
 
 .xb-row__badge {
   font-size: 0.7rem;
   font-weight: 700;
-  color: #6d28d9;
-  background: #ede9fe;
+  color: var(--accent-text);
+  background: var(--accent-fill);
   border-radius: 999px;
   padding: 0.1rem 0.5rem;
 }
 
 .xb-track {
   height: 1.3rem;
-  background: #f3f4f6;
+  background: var(--border-soft);
   border-radius: 4px;
   margin-bottom: 0.3rem;
   overflow: hidden;
@@ -204,7 +204,7 @@ onBeforeUnmount(() => tl?.revert())
 
 .xb-row__meta {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--ink-dim);
   margin-top: 0.2rem;
 }
 
@@ -212,6 +212,6 @@ onBeforeUnmount(() => tl?.revert())
   margin-top: 0.75rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 </style>

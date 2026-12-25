@@ -194,8 +194,8 @@ onBeforeUnmount(stopAll)
 
 <style scoped>
 .dt {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem 1.25rem 1rem;
 }
@@ -210,20 +210,20 @@ onBeforeUnmount(stopAll)
 .dt__title {
   font-size: 1rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
 }
 
 .dt__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .dt__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .dt__svg {
@@ -317,6 +317,6 @@ onBeforeUnmount(stopAll)
   margin-top: 0.75rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 </style>
