@@ -5,6 +5,7 @@ import 'swiper/css/pagination';
 import {Autoplay, EffectCards, Pagination} from 'swiper/modules';
 
 import JapaneseScene from '~/components/ProjectDetail/JapaneseScene.vue';
+import SystemScreens from '~/components/ProjectDetail/SystemScreens.vue';
 import DtwAlignment from '~/components/ProjectDetail/DtwAlignment.vue';
 import WorkflowDiagram from '~/components/ProjectDetail/WorkflowDiagram.vue';
 import SpeechPipeline from '~/components/ProjectDetail/SpeechPipeline.vue';
@@ -28,6 +29,10 @@ const userDashboardImages = [
     alt: 'calendar'
   }
 ];
+
+const screens = import.meta.glob<string>('~/assets/ui/comparison-of-japanese/*.{png,jpg,jpeg,webp}', {
+  eager: true, query: '?url', import: 'default'
+})
 </script>
 
 <template>
@@ -43,6 +48,7 @@ const userDashboardImages = [
       </h1>
 
       <JapaneseScene class="mb-8"/>
+      <SystemScreens class="mb-8" :files="screens" slug="comparison-of-japanese"/>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Project Purpose -->

@@ -1,5 +1,10 @@
 <script lang="ts" setup>
 import WeatherReportScene from '~/components/ProjectDetail/WeatherReportScene.vue';
+import SystemScreens from '~/components/ProjectDetail/SystemScreens.vue';
+
+const screens = import.meta.glob<string>('~/assets/ui/weather-report/*.{png,jpg,jpeg,webp}', {
+  eager: true, query: '?url', import: 'default'
+})
 </script>
 
 <template>
@@ -13,6 +18,7 @@ import WeatherReportScene from '~/components/ProjectDetail/WeatherReportScene.vu
       </h1>
 
       <WeatherReportScene class="mb-8"/>
+      <SystemScreens class="mb-8" :files="screens" slug="weather-report"/>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Why develop application -->

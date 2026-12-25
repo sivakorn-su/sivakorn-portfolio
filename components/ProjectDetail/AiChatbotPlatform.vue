@@ -14,6 +14,7 @@
       </section>
 
       <ChatbotScene class="mt-6"/>
+      <SystemScreens class="mt-8" :files="screens" slug="ai-chatbot-platform"/>
     </div>
 
     <section :data-flow-section="copy.sections.grounded" class="mt-14">
@@ -90,6 +91,7 @@
 <script lang="ts" setup>
 import SectionProgress from '~/components/SectionProgress.vue'
 import ChatbotScene from '~/components/ProjectDetail/ChatbotScene.vue'
+import SystemScreens from '~/components/ProjectDetail/SystemScreens.vue'
 import SystemFlow from '~/components/ProjectDetail/SystemFlow.vue'
 import TokenStream from '~/components/ProjectDetail/TokenStream.vue'
 import QuestionPath from '~/components/ProjectDetail/QuestionPath.vue'
@@ -159,5 +161,9 @@ const copy = tm({
       'วาง LiteLLM gateway ไว้หน้ากองโมเดล โมเดล hosted กับที่รันเองจึงรับ traffic คนละแบบได้โดยไม่ต้องแก้อะไรฝั่งบน และจับ vLLM คู่กับ LMCache ย่อหน้าที่ประมวลผลไปแล้วจึงถูกใช้ซ้ำไม่ว่า retrieval จะวางมันไว้ตรงไหน ไม่ใช่เฉพาะตอนที่ prompt บังเอิญขึ้นต้นเหมือนกัน'
     ]
   }
+})
+
+const screens = import.meta.glob<string>('~/assets/ui/ai-chatbot-platform/*.{png,jpg,jpeg,webp}', {
+  eager: true, query: '?url', import: 'default'
 })
 </script>

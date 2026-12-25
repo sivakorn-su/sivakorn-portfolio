@@ -2,6 +2,7 @@
 import SectionProgress from '~/components/SectionProgress.vue'
 import JourneyPath from '~/components/JourneyPath.vue'
 import TranscriptionScene from '~/components/ProjectDetail/TranscriptionScene.vue'
+import SystemScreens from '~/components/ProjectDetail/SystemScreens.vue'
 import OverlapBranch from '~/components/ProjectDetail/OverlapBranch.vue'
 import ModelStack from '~/components/ProjectDetail/ModelStack.vue'
 import TranscriptLine from '~/components/ProjectDetail/TranscriptLine.vue'
@@ -105,6 +106,10 @@ const copy = tm({
     licence: 'สัญญาอนุญาต Apache-2.0'
   }
 })
+
+const screens = import.meta.glob<string>('~/assets/ui/meeting-transcription/*.{png,jpg,jpeg,webp}', {
+  eager: true, query: '?url', import: 'default'
+})
 </script>
 
 <template>
@@ -128,6 +133,7 @@ const copy = tm({
       </section>
 
       <TranscriptionScene class="mt-6"/>
+      <SystemScreens class="mt-8" :files="screens" slug="meeting-transcription"/>
     </div>
 
     <section class="mt-14" :data-flow-section="copy.sections.pipeline">

@@ -3,6 +3,7 @@ import {computed} from 'vue'
 import SectionProgress from '~/components/SectionProgress.vue'
 import JourneyPath from '~/components/JourneyPath.vue'
 import OcrScene from '~/components/ProjectDetail/OcrScene.vue'
+import SystemScreens from '~/components/ProjectDetail/SystemScreens.vue'
 import LoraAnatomy from '~/components/ProjectDetail/LoraAnatomy.vue'
 import HowItWasTrained from '~/components/ProjectDetail/HowItWasTrained.vue'
 import PromptContract from '~/components/ProjectDetail/PromptContract.vue'
@@ -99,6 +100,10 @@ const copy = tm({
     licence: 'Base model คือ Typhoon OCR 7B เทรนบน TH-HANDWRITTEN-CPE-OPH2025 สัญญาอนุญาต Apache-2.0'
   }
 })
+
+const screens = import.meta.glob<string>('~/assets/ui/thai-handwriting-ocr/*.{png,jpg,jpeg,webp}', {
+  eager: true, query: '?url', import: 'default'
+})
 </script>
 
 <template>
@@ -122,6 +127,7 @@ const copy = tm({
       </section>
 
       <OcrScene class="mt-6"/>
+      <SystemScreens class="mt-8" :files="screens" slug="thai-handwriting-ocr"/>
     </div>
 
     <section class="mt-14" :data-flow-section="copy.sections.pipeline">
