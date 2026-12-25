@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, ref} from 'vue'
+import {computed, onBeforeUnmount, ref} from 'vue'
 import gsap from 'gsap'
 import {usePlayInView} from '~/composables/usePlayInView'
 
@@ -15,53 +15,87 @@ import {usePlayInView} from '~/composables/usePlayInView'
 
 type Row = { icon: string; name: string; role: string; kind?: 'model' | 'lib' }
 
-const LAYERS: { stage: string; rows: Row[] }[] = [
-  {
-    stage: 'Getting the audio out',
-    rows: [
-      {icon: 'film', name: 'moviepy 1.0.3', role: 'pulls the audio track out of a video file', kind: 'lib'},
-      {icon: 'wave', name: 'librosa · soundfile · pydub', role: 'resample to 16 kHz mono, normalise', kind: 'lib'}
-    ]
+const {tm} = useI18n()
+
+/**
+ * Package names, model ids and version pins are the whole point of this panel —
+ * they are what a reader checks against the Space's requirements file — so they
+ * are identical in both branches. Only the stage names and the role descriptions
+ * are translated.
+ */
+const copy = tm({
+  en: {
+    layers: [
+      {stage: 'Getting the audio out', roles: ['pulls the audio track out of a video file', 'resample to 16 kHz mono, normalise']},
+      {stage: 'Working out who spoke', roles: ['turns, and who took them', 'the stretches with more than one voice']},
+      {stage: 'Pulling overlaps apart', roles: ['one mixed waveform into separate streams', 'matches each stream back to a voice', 'the embedding fallback when WeSpeaker will not load']},
+      {stage: 'Turning speech into text', roles: ['the local default, float16 on GPU', 'the hosted alternative, off by default']},
+      {stage: 'Making the Thai readable', roles: ['Thai tokenisation and normalisation', 'picks the best transcription and fixes spelling; also writes the summary']},
+      {stage: 'Serving it', roles: ['async upload, health, docs and a browser UI', 'retries around everything that talks to a network']}
+    ],
+    ladderTitle: 'If the big one will not load',
+    ladderNote: 'The transcriber asks for each of these in turn and keeps the first that loads, so the same container serves on a machine that cannot hold the largest.',
+    model: 'model',
+    library: 'library',
+    noteLead: 'One pin in',
+    noteMid: 'is load-bearing:',
+    noteTail: 'pyannote.audio still calls use_auth_token, which that release removed, so an unpinned install builds fine and then fails to authenticate at model load.'
   },
-  {
-    stage: 'Working out who spoke',
-    rows: [
-      {icon: 'people', name: 'pyannote/speaker-diarization-3.1', role: 'turns, and who took them'},
-      {icon: 'split', name: 'pyannote/overlapped-speech-detection', role: 'the stretches with more than one voice'}
-    ]
-  },
-  {
-    stage: 'Pulling overlaps apart',
-    rows: [
-      {icon: 'split', name: 'Asteroid ConvTasNet', role: 'one mixed waveform into separate streams', kind: 'lib'},
-      {icon: 'people', name: 'pyannote/wespeaker-voxceleb-resnet34-LM', role: 'matches each stream back to a voice'},
-      {icon: 'people', name: 'SpeechBrain', role: 'the embedding fallback when WeSpeaker will not load', kind: 'lib'}
-    ]
-  },
-  {
-    stage: 'Turning speech into text',
-    rows: [
-      {icon: 'mic', name: 'faster-whisper 1.1.1 · large-v3', role: 'the local default, float16 on GPU'},
-      {icon: 'cloud', name: 'Together · openai/whisper-large-v3', role: 'the hosted alternative, off by default'}
-    ]
-  },
-  {
-    stage: 'Making the Thai readable',
-    rows: [
-      {icon: 'lang', name: 'PyThaiNLP 5.1.2', role: 'Thai tokenisation and normalisation', kind: 'lib'},
-      {icon: 'chip', name: 'DeepSeek-V3 · via Together', role: 'picks the best transcription and fixes spelling; also writes the summary'}
-    ]
-  },
-  {
-    stage: 'Serving it',
-    rows: [
-      {icon: 'server', name: 'FastAPI 0.104 · uvicorn', role: 'async upload, health, docs and a browser UI', kind: 'lib'},
-      {icon: 'retry', name: 'tenacity · backoff', role: 'retries around everything that talks to a network', kind: 'lib'}
-    ]
+  th: {
+    layers: [
+      {stage: 'ดึงเสียงออกมาก่อน', roles: ['ดึง audio track ออกจากไฟล์วิดีโอ', 'แปลงเป็น 16 kHz mono แล้ว normalise']},
+      {stage: 'หาว่าใครเป็นคนพูด', roles: ['ช่วงที่แต่ละคนพูด และใครพูด', 'ช่วงที่มีเสียงมากกว่าหนึ่งเสียง']},
+      {stage: 'แยกเสียงที่ซ้อนกัน', roles: ['คลื่นเสียงที่ปนกันหนึ่งอัน แยกเป็นหลายสาย', 'จับแต่ละสายกลับไปหาเจ้าของเสียง', 'ตัวสำรองสำหรับ embedding เวลา WeSpeaker โหลดไม่ขึ้น']},
+      {stage: 'แปลงเสียงเป็นข้อความ', roles: ['ค่าเริ่มต้นแบบรันเอง float16 บน GPU', 'ตัวเลือกแบบ hosted ปิดไว้เป็นค่าเริ่มต้น']},
+      {stage: 'ทำให้ภาษาไทยอ่านรู้เรื่อง', roles: ['ตัดคำและ normalise ภาษาไทย', 'เลือกคำอ่านที่ดีที่สุดแล้วแก้คำสะกด และเขียนสรุปด้วย']},
+      {stage: 'เสิร์ฟออกไป', roles: ['อัปโหลดแบบ async, health, docs และหน้าเว็บ', 'retry รอบทุกอย่างที่คุยกับ network']}
+    ],
+    ladderTitle: 'ถ้าตัวใหญ่โหลดไม่ขึ้น',
+    ladderNote: 'ตัวถอดเสียงจะขอทีละตัวตามลำดับ แล้วเก็บตัวแรกที่โหลดสำเร็จ container เดียวกันจึงเสิร์ฟได้บนเครื่องที่ใส่ตัวใหญ่สุดไม่ไหว',
+    model: 'model',
+    library: 'library',
+    noteLead: 'มี pin หนึ่งตัวใน',
+    noteMid: 'ที่สำคัญมาก:',
+    noteTail: 'pyannote.audio ยังเรียก use_auth_token ซึ่งถูกถอดออกไปในรีลีสนั้น ถ้าไม่ pin ไว้ ตอน build จะผ่านปกติ แล้วไปพังตอน authenticate ตอนโหลดโมเดล'
   }
+})
+
+/** what the transcriber falls back through, largest first */
+const LADDER = ['large-v3', 'large-v3-turbo', 'large-v2', 'large', 'medium', 'small', 'tiny']
+
+/** the identifiers themselves, shared by both languages */
+const STACK: { icon: string; name: string; kind?: 'model' | 'lib' }[][] = [
+  [
+    {icon: 'film', name: 'moviepy 1.0.3', kind: 'lib'},
+    {icon: 'wave', name: 'librosa · soundfile · pydub', kind: 'lib'}
+  ],
+  [
+    {icon: 'people', name: 'pyannote/speaker-diarization-3.1'},
+    {icon: 'split', name: 'pyannote/overlapped-speech-detection'}
+  ],
+  [
+    {icon: 'split', name: 'Asteroid ConvTasNet', kind: 'lib'},
+    {icon: 'people', name: 'pyannote/wespeaker-voxceleb-resnet34-LM'},
+    {icon: 'people', name: 'SpeechBrain', kind: 'lib'}
+  ],
+  [
+    {icon: 'mic', name: 'faster-whisper 1.1.1 · large-v3'},
+    {icon: 'cloud', name: 'Together · openai/whisper-large-v3'}
+  ],
+  [
+    {icon: 'lang', name: 'PyThaiNLP 5.1.2', kind: 'lib'},
+    {icon: 'chip', name: 'DeepSeek-V3 · via Together'}
+  ],
+  [
+    {icon: 'server', name: 'FastAPI 0.104 · uvicorn', kind: 'lib'},
+    {icon: 'retry', name: 'tenacity · backoff', kind: 'lib'}
+  ]
 ]
 
-const LADDER = ['large-v3', 'large-v3-turbo', 'large-v2', 'large', 'medium', 'small', 'tiny']
+const LAYERS = computed(() => copy.value.layers.map((l, i) => ({
+  stage: l.stage,
+  rows: STACK[i].map((r, j) => ({...r, role: l.roles[j]})) as Row[]
+})))
 
 type Prim =
     | { t: 'path'; d: string }
@@ -187,17 +221,14 @@ onBeforeUnmount(() => tl?.kill())
             <code class="mk__name">{{ row.name }}</code>
             <em class="mk__role">{{ row.role }}</em>
           </span>
-          <span :class="['mk__kind', row.kind === 'lib' && 'is-lib']">{{ row.kind === 'lib' ? 'library' : 'model' }}</span>
+          <span :class="['mk__kind', row.kind === 'lib' && 'is-lib']">{{ row.kind === 'lib' ? copy.library : copy.model }}</span>
         </div>
       </div>
     </div>
 
     <div class="mk__ladder">
-      <p class="mk__stage">If the big one will not load</p>
-      <p class="mk__ladder-note">
-        The transcriber asks for each of these in turn and keeps the first that loads, so the same container
-        serves on a machine that cannot hold the largest.
-      </p>
+      <p class="mk__stage">{{ copy.ladderTitle }}</p>
+      <p class="mk__ladder-note">{{ copy.ladderNote }}</p>
       <ol class="mk__rungs">
         <li v-for="(m, i) in LADDER" :key="m" :class="['mk-rung', i === 0 && 'is-first']">
           <span class="mk__rung-n">{{ i + 1 }}</span>{{ m }}
@@ -206,17 +237,16 @@ onBeforeUnmount(() => tl?.kill())
     </div>
 
     <figcaption class="mk__note">
-      One pin in <code>requirements.txt</code> is load-bearing:
-      <code>huggingface_hub&lt;0.20</code>. pyannote.audio still calls <code>use_auth_token</code>, which that
-      release removed, so an unpinned install builds fine and then fails to authenticate at model load.
+      {{ copy.noteLead }} <code>requirements.txt</code> {{ copy.noteMid }}
+      <code>huggingface_hub&lt;0.20</code>. {{ copy.noteTail }}
     </figcaption>
   </figure>
 </template>
 
 <style scoped>
 .mk {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
   margin: 0;
@@ -231,7 +261,7 @@ onBeforeUnmount(() => tl?.kill())
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
   font-weight: 600;
 }
 
@@ -246,9 +276,9 @@ onBeforeUnmount(() => tl?.kill())
   align-items: center;
   gap: 0.8rem;
   padding: 0.55rem 0.7rem;
-  border: 1px solid #f1f1f6;
+  border: 1px solid var(--border-soft);
   border-radius: 0.55rem;
-  background: #fcfcfe;
+  background: var(--surface-sunken);
 }
 
 .mk__icon {
@@ -258,14 +288,14 @@ onBeforeUnmount(() => tl?.kill())
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 0.5rem;
-  background: #f5f3ff;
+  background: var(--accent-fill-soft);
 }
 
 .mk__icon svg {
   width: 1.35rem;
   height: 1.35rem;
   fill: none;
-  stroke: #7c3aed;
+  stroke: var(--accent-link);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -281,14 +311,14 @@ onBeforeUnmount(() => tl?.kill())
 .mk__name {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.82rem;
-  color: #111827;
+  color: var(--ink);
   word-break: break-word;
 }
 
 .mk__role {
   font-style: normal;
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--ink-dim);
 }
 
 .mk__kind {
@@ -296,30 +326,30 @@ onBeforeUnmount(() => tl?.kill())
   letter-spacing: 0.05em;
   text-transform: uppercase;
   font-weight: 600;
-  color: #6d28d9;
-  background: #f5f3ff;
+  color: var(--accent-text);
+  background: var(--accent-fill-soft);
   border-radius: 999px;
   padding: 0.16rem 0.5rem;
   white-space: nowrap;
 }
 
 .mk__kind.is-lib {
-  color: #9ca3af;
-  background: #f4f4f7;
+  color: var(--ink-faint);
+  background: var(--surface-well);
 }
 
 /* the fallback ladder */
 .mk__ladder {
   margin-top: 1.6rem;
   padding-top: 1.2rem;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-soft);
 }
 
 .mk__ladder-note {
   margin: 0 0 0.8rem;
   font-size: 0.82rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .mk__rungs {
@@ -337,46 +367,46 @@ onBeforeUnmount(() => tl?.kill())
   gap: 0.4rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
-  color: #6b7280;
-  background: #f7f7fa;
-  border: 1px solid #eef0f3;
+  color: var(--ink-dim);
+  background: var(--surface-well);
+  border: 1px solid var(--surface-well);
   border-radius: 999px;
   padding: 0.28rem 0.65rem;
 }
 
 .mk-rung.is-first {
-  color: #111827;
-  background: #fffbeb;
-  border-color: #fde68a;
+  color: var(--ink);
+  background: var(--warn-fill-soft);
+  border-color: var(--warn-line);
   font-weight: 600;
 }
 
 .mk__rung-n {
   font-size: 0.66rem;
-  color: #c4b5fd;
+  color: var(--accent-dim);
   font-weight: 700;
 }
 
 .mk-rung.is-first .mk__rung-n {
-  color: #d97706;
+  color: var(--warn-icon);
 }
 
 .mk__note {
   margin-top: 1.3rem;
   padding-top: 1rem;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-soft);
   font-size: 0.82rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .mk__note code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
-  background: #f5f3ff;
+  background: var(--accent-fill-soft);
   border-radius: 0.3rem;
   padding: 0.05rem 0.3rem;
-  color: #6d28d9;
+  color: var(--accent-text);
 }
 
 @media (max-width: 640px) {

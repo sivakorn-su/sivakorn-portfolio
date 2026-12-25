@@ -4,6 +4,8 @@ import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {MorphSVGPlugin} from 'gsap/MorphSVGPlugin'
 
+const {t} = useI18n()
+
 /**
  * The end of the page, announced rather than just arrived at.
  *
@@ -21,7 +23,7 @@ const FLAT = 'M0-0.3C0-0.3,464,0,1139,0s1139-0.3,1139-0.3V683H0V-0.3z'
 const links = [
   {label: 'GitHub', href: 'https://github.com/sivakorn-su'},
   {label: 'LinkedIn', href: 'https://linkedin.com/in/sivakorn-suttisom'},
-  {label: 'Email', href: 'mailto:sutitsom@gmail.com'}
+  {label: t('footer.email'), href: 'mailto:sutitsom@gmail.com'}
 ]
 
 const year = new Date().getFullYear()
@@ -87,8 +89,8 @@ onBeforeUnmount(() => {
       <svg class="sf__svg" preserveAspectRatio="none" viewBox="0 0 2278 683" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="sf-grad" gradientUnits="userSpaceOnUse" x1="0" x2="2278" y1="0" y2="683">
-            <stop offset="0.2" stop-color="#c4b5fd"/>
-            <stop offset="0.8" stop-color="#f59e0b"/>
+            <stop class="sf-s-a" offset="0.2"/>
+            <stop class="sf-s-b" offset="0.8"/>
           </linearGradient>
         </defs>
         <path
@@ -100,8 +102,8 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="sf__inner">
-      <p class="sf__name">Sivakorn Suttisom</p>
-      <p class="sf__role">Full-stack developer, Thailand</p>
+      <p class="sf__name">{{ t('footer.name') }}</p>
+      <p class="sf__role">{{ t('footer.role') }}</p>
 
       <ul class="sf__links">
         <li v-for="link in links" :key="link.label">
@@ -109,7 +111,7 @@ onBeforeUnmount(() => {
         </li>
       </ul>
 
-      <p class="sf__fine">© {{ year }} · Built with Nuxt and GSAP</p>
+      <p class="sf__fine">© {{ year }} · {{ t('footer.builtWith') }}</p>
     </div>
   </footer>
 </template>
@@ -118,7 +120,7 @@ onBeforeUnmount(() => {
 .sf {
   position: relative;
   margin-top: 6rem;
-  color: #1f2937;
+  color: var(--ink-2);
 }
 
 /* the curve is its own layer so the morph can overshoot above the footer's own
@@ -153,13 +155,13 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 1.5rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
 }
 
 .sf__role {
   margin: 0.3rem 0 0;
   font-size: 0.9rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .sf__links {
@@ -174,20 +176,20 @@ onBeforeUnmount(() => {
 .sf__links a {
   font-size: 0.92rem;
   font-weight: 600;
-  color: #111827;
-  border-bottom: 2px solid rgba(17, 24, 39, 0.25);
+  color: var(--ink);
+  border-bottom: 2px solid rgb(var(--c-ink) / 0.25);
   padding-bottom: 0.1rem;
   transition: border-color 0.25s ease;
 }
 
 .sf__links a:hover {
-  border-bottom-color: #111827;
+  border-bottom-color: var(--ink);
 }
 
 .sf__fine {
   margin: 2.5rem 0 0;
   font-size: 0.78rem;
-  color: rgba(31, 41, 55, 0.7);
+  color: rgb(var(--c-ink-2) / 0.7);
 }
 
 @media (max-width: 640px) {
@@ -200,4 +202,7 @@ onBeforeUnmount(() => {
     padding: 4rem 1.25rem 3rem;
   }
 }
+
+.sf-s-a { stop-color: var(--accent-dim); }
+.sf-s-b { stop-color: var(--warn-solid); }
 </style>

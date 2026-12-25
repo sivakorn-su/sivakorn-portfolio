@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, onMounted, ref} from 'vue'
+import {computed,onBeforeUnmount, onMounted, ref} from 'vue'
 import gsap from 'gsap'
 import FlairMark from '~/components/FlairMark.vue'
 
@@ -16,8 +16,22 @@ import FlairMark from '~/components/FlairMark.vue'
  * different mechanic on purpose, so the two pages do not repeat a trick.
  */
 
-const NAMES = ['Sivakorn', 'Suttisom']
+const {tm} = useI18n()
 
+/** the name is a name; only the role line has any language in it */
+const copy = tm({
+  en: {
+    names: ['Sivakorn', 'Suttisom']
+  },
+  th: {
+    names: ['ศิวกร', 'สุทธิสม']
+  }
+})
+
+const NAMES = computed(() => copy.value.names)
+
+/** the same in both languages: these are job titles the industry uses in English,
+ *  and the slot machinery measures them once at module scope */
 const ROLES = [
   'Full-Stack Developer',
   'Vue & Nuxt Developer',
@@ -122,7 +136,7 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   padding: 7rem 1.25rem 3rem;
   overflow: hidden;
-  color: #111827;
+  color: var(--ink);
 }
 
 /* two marks rather than one: the name block sits left of centre and runs down
@@ -194,7 +208,7 @@ onBeforeUnmount(() => {
   font-size: clamp(1rem, 2.4vw, 1.75rem);
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: #4b5563;
+  color: var(--ink-muted);
   white-space: nowrap;
 }
 

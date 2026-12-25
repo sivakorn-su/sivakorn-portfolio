@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, ref} from 'vue'
+import {computed, onBeforeUnmount, ref} from 'vue'
 import gsap from 'gsap'
 import {usePlayInView} from '~/composables/usePlayInView'
 
@@ -17,19 +17,59 @@ import {usePlayInView} from '~/composables/usePlayInView'
  * Shapes here are schematic. The segment times are made up; the route is not.
  */
 
-const CLEAN = [
-  {label: 'Whisper', note: 'faster-whisper large-v3'},
-  {label: 'Text', note: 'with a confidence score'}
-]
+const {tm} = useI18n()
 
-const OVERLAP = [
-  {label: 'ConvTasNet', note: 'Asteroid: one mix, two streams'},
-  {label: 'WeSpeaker', note: 'match each stream to a speaker'},
-  {label: 'Whisper', note: 'once per separated stream'},
-  {label: 'Text', note: 'two lines, correctly attributed'}
-]
+/** model and package names stay verbatim; only what they do is translated */
+const copy = tm({
+  en: {
+    clean: [
+      {label: 'Whisper', note: 'faster-whisper large-v3'},
+      {label: 'Text', note: 'with a confidence score'}
+    ],
+    overlap: [
+      {label: 'ConvTasNet', note: 'Asteroid: one mix, two streams'},
+      {label: 'WeSpeaker', note: 'match each stream to a speaker'},
+      {label: 'Whisper', note: 'once per separated stream'},
+      {label: 'Text', note: 'two lines, correctly attributed'}
+    ],
+    stages: ['Diarize', 'Split the timeline', 'Separate', 'Stitch back'],
+    replay: '↻ Replay',
+    handsBack: 'What the diarizer hands back',
+    speakerA: 'Speaker A',
+    speakerB: 'Speaker B',
+    bothAtOnce: 'both at once',
+    cleanRow: 'Clean segment',
+    overlapRow: 'Overlapping segment',
+    why: 'Handing a mixed waveform straight to a transcriber returns one garbled line credited to whichever speaker the diarizer picked. Splitting the timeline first costs an extra pass over a small fraction of the audio, and turns that line into two correct ones.',
+    note: 'Segment times are illustrative. The route is the one the system takes.'
+  },
+  th: {
+    clean: [
+      {label: 'Whisper', note: 'faster-whisper large-v3'},
+      {label: 'ข้อความ', note: 'พร้อมคะแนนความชัด'}
+    ],
+    overlap: [
+      {label: 'ConvTasNet', note: 'Asteroid: เสียงผสมหนึ่ง แยกเป็นสองสาย'},
+      {label: 'WeSpeaker', note: 'จับแต่ละสายกลับไปหาเจ้าของเสียง'},
+      {label: 'Whisper', note: 'รันทีละสายที่แยกออกมา'},
+      {label: 'ข้อความ', note: 'สองบรรทัด ระบุคนพูดถูกต้อง'}
+    ],
+    stages: ['แยกผู้พูด', 'ผ่าเส้นเวลา', 'แยกเสียง', 'เย็บกลับ'],
+    replay: '↻ เล่นอีกครั้ง',
+    handsBack: 'สิ่งที่ตัวแยกผู้พูดส่งกลับมา',
+    speakerA: 'ผู้พูด A',
+    speakerB: 'ผู้พูด B',
+    bothAtOnce: 'พูดพร้อมกัน',
+    cleanRow: 'ช่วงที่เสียงชัด',
+    overlapRow: 'ช่วงที่เสียงซ้อน',
+    why: 'ส่งคลื่นเสียงที่ปนกันเข้าตัวถอดเสียงตรงๆ จะได้บรรทัดเดียวที่มั่วๆ แล้วยกให้คนที่ตัวแยกผู้พูดเดาว่าใช่',
+    note: 'เวลาของแต่ละช่วงเป็นตัวอย่าง แต่เส้นทางคือเส้นทางที่ระบบเดินจริง'
+  }
+})
 
-const stageNames = ['Diarize', 'Split the timeline', 'Separate', 'Stitch back']
+const CLEAN = computed(() => copy.value.clean)
+const OVERLAP = computed(() => copy.value.overlap)
+const stageNames = computed(() => copy.value.stages)
 const stage = ref(3)
 
 const root = ref<HTMLElement | null>(null)
@@ -107,31 +147,31 @@ onBeforeUnmount(() => tl?.kill())
           {{ i + 1 }}. {{ name }}
         </span>
       </div>
-      <button class="ob__replay" type="button" @click="play">↻ Replay</button>
+      <button class="ob__replay" type="button" @click="play">{{ copy.replay }}</button>
     </div>
 
-    <p class="ob__lead">What the diarizer hands back</p>
+    <p class="ob__lead">{{ copy.handsBack }}</p>
     <div class="ob__timeline">
       <div class="ob__lane">
-        <span class="ob__who">Speaker A</span>
+        <span class="ob__who">{{ copy.speakerA }}</span>
         <span class="ob__track">
           <i class="ob-seg ob-seg--a" style="left: 2%; width: 26%"></i>
           <i class="ob-seg ob-seg--a" style="left: 46%; width: 22%"></i>
         </span>
       </div>
       <div class="ob__lane">
-        <span class="ob__who">Speaker B</span>
+        <span class="ob__who">{{ copy.speakerB }}</span>
         <span class="ob__track">
           <i class="ob-seg ob-seg--b" style="left: 32%; width: 30%"></i>
           <i class="ob-seg ob-seg--b" style="left: 74%; width: 22%"></i>
         </span>
       </div>
-      <span class="ob-zone" style="left: 46%; width: 16%"><em>both at once</em></span>
+      <span class="ob-zone" style="left: 46%; width: 16%"><em>{{ copy.bothAtOnce }}</em></span>
     </div>
 
     <div class="ob__routes">
       <div class="ob__row ob-row--clean">
-        <span class="ob__tag">Clean segment</span>
+        <span class="ob__tag">{{ copy.cleanRow }}</span>
         <span class="ob__chain">
           <template v-for="(step, i) in CLEAN" :key="step.label">
             <span v-if="i" aria-hidden="true" class="ob-arrow">→</span>
@@ -144,7 +184,7 @@ onBeforeUnmount(() => tl?.kill())
       </div>
 
       <div class="ob__row ob-row--overlap">
-        <span class="ob__tag ob__tag--warm">Overlapping segment</span>
+        <span class="ob__tag ob__tag--warm">{{ copy.overlapRow }}</span>
         <span class="ob__chain">
           <template v-for="(step, i) in OVERLAP" :key="step.label">
             <span v-if="i" aria-hidden="true" class="ob-arrow">→</span>
@@ -158,18 +198,16 @@ onBeforeUnmount(() => tl?.kill())
     </div>
 
     <figcaption class="ob__note">
-      Handing a mixed waveform straight to a transcriber returns one garbled line credited to whichever
-      speaker the diarizer picked. Splitting the timeline first costs an extra pass over a small fraction of
-      the audio, and turns that line into two correct ones.
-      <span class="ob__fine">Segment times are illustrative. The route is the one the system takes.</span>
+      {{ copy.why }}
+      <span class="ob__fine">{{ copy.note }}</span>
     </figcaption>
   </figure>
 </template>
 
 <style scoped>
 .ob {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -191,33 +229,33 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .ob__stage {
-  color: #9ca3af;
+  color: var(--ink-faint);
   transition: color 0.3s;
 }
 
 .ob__stage.is-on {
-  color: #111827;
+  color: var(--ink);
   font-weight: 600;
 }
 
 .ob__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .ob__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .ob__lead {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
   margin: 0 0 0.6rem;
 }
 
@@ -237,14 +275,14 @@ onBeforeUnmount(() => tl?.kill())
 
 .ob__who {
   font-size: 0.78rem;
-  color: #6b7280;
+  color: var(--ink-dim);
 }
 
 .ob__track {
   position: relative;
   height: 1.5rem;
   border-radius: 0.35rem;
-  background: #f6f6fa;
+  background: var(--surface-well);
 }
 
 .ob-seg {
@@ -255,11 +293,11 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .ob-seg--a {
-  background: #a78bfa;
+  background: var(--accent-solid-soft);
 }
 
 .ob-seg--b {
-  background: #7c3aed;
+  background: var(--accent-link);
 }
 
 /* the stretch the whole design exists for */
@@ -268,9 +306,9 @@ onBeforeUnmount(() => tl?.kill())
   top: 0.35rem;
   bottom: 0.6rem;
   margin-left: 6.75rem;
-  border: 2px dashed #f59e0b;
+  border: 2px dashed var(--warn-solid);
   border-radius: 0.4rem;
-  background: rgba(245, 158, 11, 0.08);
+  background: rgb(var(--c-warn-solid) / 0.08);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -280,8 +318,8 @@ onBeforeUnmount(() => tl?.kill())
   font-style: normal;
   font-size: 0.68rem;
   font-weight: 600;
-  color: #b45309;
-  background: #fff;
+  color: var(--warn-text);
+  background: var(--surface);
   padding: 0 0.35rem;
   transform: translateY(50%);
   white-space: nowrap;
@@ -303,11 +341,11 @@ onBeforeUnmount(() => tl?.kill())
 .ob__tag {
   font-size: 0.76rem;
   font-weight: 600;
-  color: #6d28d9;
+  color: var(--accent-text);
 }
 
 .ob__tag--warm {
-  color: #b45309;
+  color: var(--warn-text);
 }
 
 .ob__chain {
@@ -321,32 +359,32 @@ onBeforeUnmount(() => tl?.kill())
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
-  border: 1px solid #ede9fe;
-  background: #f8f7ff;
+  border: 1px solid var(--accent-fill);
+  background: var(--accent-fill-soft);
   border-radius: 0.5rem;
   padding: 0.4rem 0.6rem;
 }
 
 .ob-step--warm {
-  border-color: #fde68a;
-  background: #fffbeb;
+  border-color: var(--warn-line);
+  background: var(--warn-fill-soft);
 }
 
 .ob-step strong {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
 }
 
 .ob-step em {
   font-style: normal;
   font-size: 0.7rem;
-  color: #6b7280;
+  color: var(--ink-dim);
 }
 
 .ob-arrow {
   align-self: center;
-  color: #c4b5fd;
+  color: var(--accent-dim);
   font-size: 0.9rem;
 }
 
@@ -354,14 +392,14 @@ onBeforeUnmount(() => tl?.kill())
   margin-top: 1.1rem;
   font-size: 0.85rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .ob__fine {
   display: block;
   margin-top: 0.4rem;
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 @media (max-width: 767px) {

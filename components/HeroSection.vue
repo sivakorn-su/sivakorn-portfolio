@@ -1,23 +1,49 @@
 <script setup>
-import {onBeforeUnmount, onMounted, ref} from 'vue';
+import {computed,onBeforeUnmount, onMounted, ref} from 'vue';
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {ScrambleTextPlugin} from 'gsap/ScrambleTextPlugin';
 import FlairMark from '~/components/FlairMark.vue';
 
-const roles = [
-  'Full-Stack Developer',
-  'Vue & Nuxt Developer',
-  '.NET & FastAPI Developer',
-  'AI Product Engineer'
-];
+const {tm} = useI18n()
 
-// numbers come from Experience.vue (4 companies) and ProjectLists.vue (6 shipped)
-const stats = [
-  {value: 2, suffix: '+', label: 'Years building' },
-  {value: 4, suffix: '',  label: 'Companies' },
-  {value: 6, suffix: '',  label: 'Projects shipped'}
-];
+/** framework and language names inside the bio stay verbatim */
+const copy = tm({
+  en: {
+    roles: ['Full-Stack Developer', 'Vue & Nuxt Developer', '.NET & FastAPI Developer', 'AI Product Engineer'],
+    greeting: "Hi, I'm Note",
+    bioBefore: "I'm a ",
+    bioRole: 'Full-Stack Developer',
+    bioMiddle: ' with over 2 years of professional experience delivering production-grade web applications across backend and frontend systems. My work spans .NET, FastAPI, Next.js, Svelte, Laravel, and Vue.js, with recent focus on ',
+    bioAi: 'AI-powered products',
+    bioAfter: ' including chatbot platforms, image generation tools, API gateways, and meeting transcription services.',
+    stats: ['Years building', 'Companies', 'Projects shipped'],
+    country: '🇹🇭 Thailand',
+    available: 'Available for new projects'
+  },
+  th: {
+    roles: ['Full-Stack Developer', 'Vue & Nuxt Developer', '.NET & FastAPI Developer', 'AI Product Engineer'],
+    greeting: 'สวัสดี ผมโน้ตครับ',
+    bioBefore: 'ผมเป็น ',
+    bioRole: 'Full-Stack Developer',
+    bioMiddle: ' ที่มีประสบการณ์ทำงานกว่า 2 ปี ส่งมอบเว็บแอปพลิเคชันระดับใช้งานจริงทั้งฝั่งหลังบ้านและหน้าบ้าน งานของผมครอบคลุม .NET, FastAPI, Next.js, Svelte, Laravel และ Vue.js โดยช่วงหลังโฟกัสที่ ',
+    bioAi: 'ผลิตภัณฑ์ที่ขับเคลื่อนด้วย AI',
+    bioAfter: ' ทั้งแพลตฟอร์มแชทบอท เครื่องมือสร้างภาพ API gateway และระบบถอดเสียงประชุม',
+    stats: ['ปีที่ทำงาน', 'บริษัท', 'โปรเจกต์ที่ส่งมอบ'],
+    country: '🇹🇭 ประเทศไทย',
+    available: 'รับงานใหม่อยู่'
+  }
+})
+
+const roles = computed(() => copy.value.roles)
+
+const STAT_VALUES = [
+  {value: 2, suffix: '+'},
+  {value: 4, suffix: ''},
+  {value: 6, suffix: ''}
+]
+
+const stats = computed(() => STAT_VALUES.map((x, i) => ({...x, label: copy.value.stats[i]})))
 
 const root = ref(null);
 let ctx = null;
@@ -64,7 +90,7 @@ onMounted(() => {
     const roleEl = self.selector('.role-scramble')[0];
     if (roleEl && !reduced) {
       const tl = gsap.timeline({repeat: -1, paused: true});
-      roles.forEach((role, i) => {
+      roles.value.forEach((role, i) => {
         tl.to(roleEl, {
           duration: 0.9,
           scrambleText: {text: role, chars: 'lowerCase', speed: 0.5}
@@ -95,42 +121,39 @@ onBeforeUnmount(() => ctx?.revert());
       <!-- Left content -->
       <div v-reveal:stagger="{ each: 0.12, y: 34 }" class="flex-1">
         <h1 class="text-4xl font-bold mb-2 flex items-center gap-2">
-          Hi, I'm Note<span class="wave-emoji">👋</span>
+          {{ copy.greeting }}<span class="wave-emoji">👋</span>
         </h1>
 
-        <p class="role-line text-xl text-gray-500 mb-6 font-medium">
-          <span class="role-scramble">Full-Stack Developer</span>
+        <p class="role-line text-xl text-ink-dim mb-6 font-medium">
+          <span class="role-scramble">{{ roles[0] }}</span>
         </p>
 
-        <p class="text-gray-700 mb-6 leading-relaxed">
-          I'm a <span class="sticker sticker--amber">Full-Stack Developer</span> with over 2 years of professional
-          experience delivering production-grade web applications across backend and frontend systems. My work spans
-          .NET, FastAPI, Next.js, Svelte, Laravel, and Vue.js, with recent focus on
-          <span class="sticker sticker--violet">AI-powered products</span> including chatbot platforms, image
-          generation tools, API gateways, and meeting transcription services.
+        <p class="text-ink-2 mb-6 leading-relaxed">
+          {{ copy.bioBefore }}<span class="sticker sticker--amber">{{ copy.bioRole }}</span>{{ copy.bioMiddle }}<span
+            class="sticker sticker--violet">{{ copy.bioAi }}</span>{{ copy.bioAfter }}
         </p>
 
         <dl class="stats flex flex-wrap gap-x-10 gap-y-4 mb-6">
           <div v-for="stat in stats" :key="stat.label">
-            <dt class="text-3xl font-bold text-gray-900 tabular-nums">
+            <dt class="text-3xl font-bold text-ink tabular-nums">
               <span :data-value="stat.value" class="stat-value">0</span>{{ stat.suffix }}
             </dt>
-            <dd class="text-sm text-gray-500">{{ stat.label }}</dd>
+            <dd class="text-sm text-ink-dim">{{ stat.label }}</dd>
           </div>
         </dl>
 
         <div class="flex items-center gap-2 mb-4">
-          <span class="text-gray-600">🇹🇭 Thailand</span>
+          <span class="text-ink-muted">{{ copy.country }}</span>
         </div>
 
         <div class="flex items-center gap-2 mb-6">
-          <span class="inline-block w-2 h-2 bg-green-500 rounded-full"></span>
-          <span class="text-gray-600">Available for new projects</span>
+          <span class="inline-block w-2 h-2 bg-ok-solid rounded-full"></span>
+          <span class="text-ink-muted">{{ copy.available }}</span>
         </div>
 
         <!-- Social Links -->
         <div class="flex gap-4">
-          <a class="text-gray-600 hover:text-gray-900" href="https://www.linkedin.com/in/sivakorn-suttisom/"
+          <a class="text-ink-muted hover:text-ink" href="https://www.linkedin.com/in/sivakorn-suttisom/"
              target="_blank">
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
               <path
@@ -138,7 +161,7 @@ onBeforeUnmount(() => ctx?.revert());
               />
             </svg>
           </a>
-          <a class="text-gray-600 hover:text-gray-900" href="https://github.com/sivakorn-su" target="_blank">
+          <a class="text-ink-muted hover:text-ink" href="https://github.com/sivakorn-su" target="_blank">
             <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
               <path
                   d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
@@ -209,7 +232,7 @@ onBeforeUnmount(() => ctx?.revert());
   display: inline-block;
   padding: 0 0.28em;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -223,17 +246,17 @@ onBeforeUnmount(() => ctx?.revert());
 }
 
 .sticker--amber::before {
-  background: #fde68a;
+  background: var(--warn-line);
 }
 
 .sticker--violet::before {
-  background: #ddd6fe;
+  background: var(--accent-line);
   transform: rotate(1deg);
 }
 
 .stats {
-  border-top: 1px solid #f3f4f6;
-  border-bottom: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
   padding: 1rem 0;
 }
 </style>

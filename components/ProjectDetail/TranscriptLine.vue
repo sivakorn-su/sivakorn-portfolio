@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, ref} from 'vue'
+import {computed, onBeforeUnmount, ref} from 'vue'
 import gsap from 'gsap'
 import {usePlayInView} from '~/composables/usePlayInView'
 
@@ -11,26 +11,65 @@ import {usePlayInView} from '~/composables/usePlayInView'
  * The two lines are invented, and the caption says so. The fields are not.
  */
 
+const {tm} = useI18n()
+
 type Part = { k: string; label: string; tone: 'speaker' | 'time' | 'conf' | 'flag' }
 
-const PARTS: Part[] = [
-  {k: 'speaker', label: 'who was talking', tone: 'speaker'},
-  {k: 'start · end', label: 'where it sits on the timeline', tone: 'time'},
-  {k: 'confidence', label: 'how clean the audio was', tone: 'conf'},
-  {k: 'is_overlap', label: 'whether it came out of a collision', tone: 'flag'}
-]
+/** field names and export formats are the service's own, so they stay verbatim */
+const copy = tm({
+  en: {
+    lineLead: 'One line, and everything attached to it',
+    runLead: 'And the run reports on itself',
+    exportLead: 'Four ways out',
+    parts: [
+      {k: 'speaker', label: 'who was talking', tone: 'speaker'},
+      {k: 'start · end', label: 'where it sits on the timeline', tone: 'time'},
+      {k: 'confidence', label: 'how clean the audio was', tone: 'conf'},
+      {k: 'is_overlap', label: 'whether it came out of a collision', tone: 'flag'}
+    ],
+    exports: [
+      {k: 'JSON', d: 'everything, for another program'},
+      {k: 'SRT', d: 'straight into a subtitle track'},
+      {k: 'VTT', d: 'the same, for the web'},
+      {k: 'TXT', d: 'just the words, for a doc'}
+    ],
+    clean: 'clean',
+    fromOverlap: 'from overlap',
+    runClean: 'clean',
+    runOverlap: 'overlapped',
+    note: 'The two lines are made up — nothing from a real meeting appears here. The fields around them are the service\'s own: every segment carries its speaker, its span, a score, and whether it was recovered from a stretch where two people were talking at once. One warning about that score, because the name invites the wrong reading: it is measured from the waveform, not reported by the transcriber. It says the audio was clean, which is not the same as saying the words are right.'
+  },
+  th: {
+    lineLead: 'หนึ่งบรรทัด กับทุกอย่างที่ติดมากับมัน',
+    runLead: 'และตัวรันก็รายงานตัวเอง',
+    exportLead: 'ออกได้สี่ทาง',
+    parts: [
+      {k: 'speaker', label: 'ใครเป็นคนพูด', tone: 'speaker'},
+      {k: 'start · end', label: 'อยู่ตรงไหนบนเส้นเวลา', tone: 'time'},
+      {k: 'confidence', label: 'เสียงชัดแค่ไหน', tone: 'conf'},
+      {k: 'is_overlap', label: 'มาจากช่วงที่พูดชนกันหรือเปล่า', tone: 'flag'}
+    ],
+    exports: [
+      {k: 'JSON', d: 'ครบทุกอย่าง สำหรับโปรแกรมอื่น'},
+      {k: 'SRT', d: 'ยัดเข้า subtitle track ได้เลย'},
+      {k: 'VTT', d: 'อันเดียวกัน แต่สำหรับเว็บ'},
+      {k: 'TXT', d: 'เอาแค่คำ สำหรับเอกสาร'}
+    ],
+    clean: 'ชัด',
+    fromOverlap: 'มาจากเสียงซ้อน',
+    runClean: 'ชัด',
+    runOverlap: 'ซ้อนกัน',
+    note: 'สองบรรทัดนี้แต่งขึ้น ไม่มีอะไรจากการประชุมจริงอยู่ในนี้ แต่ field รอบๆ เป็นของจริงจากตัวบริการ: ทุก segment พก speaker, ช่วงเวลา, คะแนน และบอกว่าถูกกู้มาจากช่วงที่มีคนพูดพร้อมกันหรือเปล่า ขอเตือนเรื่องคะแนนนั้นหน่อย เพราะชื่อมันชวนให้อ่านผิด: มันวัดจากคลื่นเสียง ไม่ได้มาจากตัวถอดเสียง มันบอกว่าเสียงชัด ซึ่งไม่เหมือนกับบอกว่าคำถูก'
+  }
+})
 
-const EXPORTS = [
-  {k: 'JSON', d: 'everything, for another program'},
-  {k: 'SRT', d: 'straight into a subtitle track'},
-  {k: 'VTT', d: 'the same, for the web'},
-  {k: 'TXT', d: 'just the words, for a doc'}
-]
+const PARTS = computed(() => copy.value.parts as Part[])
+const EXPORTS = computed(() => copy.value.exports)
 
-const RUN = [
-  {k: 'clean', v: 78, tone: 'clean'},
-  {k: 'overlapped', v: 22, tone: 'overlap'}
-]
+const RUN = computed(() => [
+  {k: copy.value.runClean, v: 78, tone: 'clean'},
+  {k: copy.value.runOverlap, v: 22, tone: 'overlap'}
+])
 
 const root = ref<HTMLElement | null>(null)
 let tl: gsap.core.Timeline | null = null
@@ -72,7 +111,7 @@ onBeforeUnmount(() => tl?.kill())
 
 <template>
   <figure ref="root" class="tr">
-    <p class="tr__lead">One line, and everything attached to it</p>
+    <p class="tr__lead">{{ copy.lineLead }}</p>
 
     <div class="tr__lines">
       <div class="tr-row tr__line">
@@ -80,14 +119,14 @@ onBeforeUnmount(() => tl?.kill())
         <span class="tr__span">00:04.2 → 00:09.8</span>
         <span class="tr__text">เรื่องงบประมาณไตรมาสหน้า ผมขอสรุปสั้น ๆ ก่อน</span>
         <span class="tr__conf">0.94</span>
-        <span class="tr__flag tr__flag--clean">clean</span>
+        <span class="tr__flag tr__flag--clean">{{ copy.clean }}</span>
       </div>
       <div class="tr-row tr__line tr__line--overlap">
         <span class="tr__who tr__who--b">B</span>
         <span class="tr__span">00:09.1 → 00:11.6</span>
         <span class="tr__text">ขอโทษครับ ขอแทรกนิดนึง</span>
         <span class="tr__conf">0.71</span>
-        <span class="tr__flag tr__flag--overlap">from overlap</span>
+        <span class="tr__flag tr__flag--overlap">{{ copy.fromOverlap }}</span>
       </div>
     </div>
 
@@ -98,7 +137,7 @@ onBeforeUnmount(() => tl?.kill())
       </span>
     </div>
 
-    <p class="tr__lead tr__lead--gap">And the run reports on itself</p>
+    <p class="tr__lead tr__lead--gap">{{ copy.runLead }}</p>
     <div class="tr__run">
       <div v-for="r in RUN" :key="r.k" class="tr__run-row">
         <span class="tr__run-name">{{ r.k }}</span>
@@ -109,7 +148,7 @@ onBeforeUnmount(() => tl?.kill())
       </div>
     </div>
 
-    <p class="tr__lead tr__lead--gap">Four ways out</p>
+    <p class="tr__lead tr__lead--gap">{{ copy.exportLead }}</p>
     <div class="tr__chips">
       <span v-for="e in EXPORTS" :key="e.k" class="tr-chip">
         <span aria-hidden="true" class="tr__chip-ico">
@@ -123,20 +162,14 @@ onBeforeUnmount(() => tl?.kill())
       </span>
     </div>
 
-    <figcaption class="tr__note">
-      The two lines are made up — nothing from a real meeting appears here. The fields around them are the
-      service's own: every segment carries its speaker, its span, a score, and whether it was recovered from a
-      stretch where two people were talking at once. One warning about that score, because the name invites
-      the wrong reading: it is measured from the waveform, not reported by the transcriber. It says the audio
-      was clean, which is not the same as saying the words are right.
-    </figcaption>
+    <figcaption class="tr__note">{{ copy.note }}</figcaption>
   </figure>
 </template>
 
 <style scoped>
 .tr {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
   margin: 0;
@@ -147,7 +180,7 @@ onBeforeUnmount(() => tl?.kill())
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
   font-weight: 600;
 }
 
@@ -167,11 +200,11 @@ onBeforeUnmount(() => tl?.kill())
   gap: 0.6rem;
   padding: 0.6rem 0.7rem;
   border-radius: 0.55rem;
-  background: #fbfbfd;
+  background: var(--surface-sunken);
 }
 
 .tr__line--overlap {
-  background: #fffbeb;
+  background: var(--warn-fill-soft);
 }
 
 .tr__who {
@@ -182,33 +215,33 @@ onBeforeUnmount(() => tl?.kill())
   place-items: center;
   font-size: 0.78rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--on-solid);
 }
 
 .tr__who--a {
-  background: #8b5cf6;
+  background: var(--accent-solid);
 }
 
 .tr__who--b {
-  background: #0ea5e9;
+  background: var(--info-solid);
 }
 
 .tr__span {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.72rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .tr__text {
   font-size: 0.85rem;
-  color: #111827;
+  color: var(--ink);
 }
 
 .tr__conf {
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--ink-dim);
   text-align: right;
 }
 
@@ -221,13 +254,13 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .tr__flag--clean {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--border-soft);
+  color: var(--ink-dim);
 }
 
 .tr__flag--overlap {
-  background: #fde68a;
-  color: #92400e;
+  background: var(--warn-line);
+  color: var(--warn-text-strong);
 }
 
 .tr__parts {
@@ -241,31 +274,31 @@ onBeforeUnmount(() => tl?.kill())
   display: flex;
   flex-direction: column;
   gap: 0.05rem;
-  border: 1px solid #f1f1f6;
+  border: 1px solid var(--border-soft);
   border-radius: 0.5rem;
   padding: 0.4rem 0.65rem;
-  background: #fcfcfe;
+  background: var(--surface-sunken);
 }
 
 .tr-part code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.74rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
 }
 
 .tr-part em {
   font-style: normal;
   font-size: 0.68rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .tr-part.is-speaker {
-  border-color: #ede9fe;
+  border-color: var(--accent-fill);
 }
 
 .tr-part.is-flag {
-  border-color: #fde68a;
+  border-color: var(--warn-line);
 }
 
 .tr__run {
@@ -282,14 +315,14 @@ onBeforeUnmount(() => tl?.kill())
 
 .tr__run-name {
   font-size: 0.8rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .tr__run-track {
   position: relative;
   height: 0.85rem;
   border-radius: 0.3rem;
-  background: #f6f6fa;
+  background: var(--surface-well);
   overflow: hidden;
 }
 
@@ -300,11 +333,11 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .tr-seg.is-clean {
-  background: linear-gradient(90deg, #ddd6fe, #a78bfa);
+  background: linear-gradient(90deg, var(--accent-solid-soft), var(--accent-solid));
 }
 
 .tr-seg.is-overlap {
-  background: linear-gradient(90deg, #fcd34d, #f59e0b);
+  background: linear-gradient(90deg, var(--warn-solid-soft), var(--warn-solid));
 }
 
 .tr__run-val {
@@ -312,7 +345,7 @@ onBeforeUnmount(() => tl?.kill())
   font-variant-numeric: tabular-nums;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--ink-dim);
 }
 
 .tr__chips {
@@ -325,17 +358,17 @@ onBeforeUnmount(() => tl?.kill())
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  border: 1px solid #f1f1f6;
+  border: 1px solid var(--border-soft);
   border-radius: 0.5rem;
   padding: 0.45rem 0.7rem;
-  background: #fcfcfe;
+  background: var(--surface-sunken);
 }
 
 .tr__chip-ico svg {
   width: 1.05rem;
   height: 1.05rem;
   fill: none;
-  stroke: #c4b5fd;
+  stroke: var(--accent-dim);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -343,22 +376,22 @@ onBeforeUnmount(() => tl?.kill())
 
 .tr-chip strong {
   font-size: 0.8rem;
-  color: #111827;
+  color: var(--ink);
 }
 
 .tr-chip em {
   font-style: normal;
   font-size: 0.7rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .tr__note {
   margin-top: 1.2rem;
   padding-top: 1rem;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-soft);
   font-size: 0.82rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 @media (max-width: 760px) {

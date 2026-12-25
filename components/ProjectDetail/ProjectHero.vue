@@ -218,8 +218,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ph {
-  background: #fff;
-  border: 1px solid #f3f4f6;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
   border-radius: 1rem;
   padding: 1.5rem;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -250,16 +250,16 @@ onBeforeUnmount(() => {
 .ph__chip {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #6d28d9;
-  background: #f5f3ff;
-  border: 1px solid #ede9fe;
+  color: var(--accent-text);
+  background: var(--accent-fill-soft);
+  border: 1px solid var(--accent-fill);
   border-radius: 999px;
   padding: 0.2rem 0.65rem;
   transition: background 0.2s, transform 0.2s;
 }
 
 .ph__chip:hover {
-  background: #ede9fe;
+  background: var(--accent-fill);
   transform: translateY(-2px);
 }
 
@@ -267,7 +267,7 @@ onBeforeUnmount(() => {
   font-size: 1.9rem;
   line-height: 1.15;
   font-weight: 800;
-  color: #111827;
+  color: var(--ink);
   margin-bottom: 1.25rem;
 }
 
@@ -287,11 +287,11 @@ onBeforeUnmount(() => {
 
 .ph-g-edge { stroke: #c4b5fd; stroke-width: 1.6; }
 .ph-g-route { fill: none; stroke: none; }
-.ph-g-node { transform-box: fill-box; transform-origin: center; stroke: #fff; stroke-width: 2; }
+.ph-g-node { transform-box: fill-box; transform-origin: center; stroke: var(--surface); stroke-width: 2; }
 .ph-g-node--0 { fill: #7c3aed; }
 .ph-g-node--1 { fill: #0f766e; }
 .ph-g-node--2 { fill: #f5b731; }
-.ph-g-pulse { fill: #2563eb; stroke: #fff; stroke-width: 2; opacity: 0; }
+.ph-g-pulse { fill: #2563eb; stroke: var(--surface); stroke-width: 2; opacity: 0; }
 
 .ph-r-sky { fill: #111827; }
 .ph-r-road { fill: #374151; }
@@ -318,7 +318,7 @@ onBeforeUnmount(() => {
 }
 
 .ph__stat {
-  background: #faf5ff;
+  background: var(--accent-fill-soft);
   border-radius: 0.75rem;
   padding: 0.9rem 1rem;
   transition: transform 0.25s, box-shadow 0.25s;
@@ -332,13 +332,13 @@ onBeforeUnmount(() => {
 .ph__stat-value {
   font-size: 1.75rem;
   font-weight: 800;
-  color: #6d28d9;
+  color: var(--accent-text);
   line-height: 1.1;
 }
 
 .ph__stat-label {
   font-size: 0.8rem;
-  color: #4b5563;
+  color: var(--ink-muted);
   margin-top: 0.2rem;
 }
 </style>

@@ -124,7 +124,7 @@ onBeforeUnmount(() => {
          aria-label="Pipeline: WAV input to acoustic model, split words, transform data, pitch and intensity extraction, word collection, dynamic time warping comparison, similarity score output">
       <defs>
         <marker id="wf-arrow" markerHeight="6" markerWidth="7" orient="auto" refX="6" refY="3">
-          <path d="M0 0 L7 3 L0 6 Z" fill="#9ca3af"/>
+          <path class="wd-arrow" d="M0 0 L7 3 L0 6 Z"/>
         </marker>
       </defs>
 
@@ -153,8 +153,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .wf {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem 1.25rem 1rem;
 }
@@ -169,21 +169,21 @@ onBeforeUnmount(() => {
 .wf__title {
   font-size: 1rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
   letter-spacing: 0;
 }
 
 .wf__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .wf__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .wf__svg {
@@ -195,7 +195,7 @@ onBeforeUnmount(() => {
 
 .wf-edge {
   fill: none;
-  stroke: #9ca3af;
+  stroke: var(--ink-faint);
   stroke-width: 2;
 }
 
@@ -215,17 +215,17 @@ onBeforeUnmount(() => {
   opacity: 0.75;
 }
 
-.wf-node--teal rect { fill: #0f5f57; stroke: #0f5f57; }
-.wf-node--crimson rect { fill: #b3123f; stroke: #b3123f; }
-.wf-node--amber rect { fill: #f5b731; stroke: #e0a520; }
-.wf-node--plain rect { fill: #f9fafb; stroke: #d1d5db; }
+.wf-node--teal rect { fill: var(--chart-5); stroke: var(--chart-5); }
+.wf-node--crimson rect { fill: var(--chart-4); stroke: var(--chart-4); }
+.wf-node--amber rect { fill: var(--warn-solid-soft); stroke: var(--chart-8); }
+.wf-node--plain rect { fill: var(--surface-sunken); stroke: var(--ink-faint); }
 
-.wf-node--teal text, .wf-node--crimson text { fill: #fff; }
-.wf-node--amber text { fill: #4a3505; }
-.wf-node--plain text { fill: #374151; }
+.wf-node--teal text, .wf-node--crimson text { fill: var(--on-solid); }
+.wf-node--amber text { fill: var(--warn-text-strong); }
+.wf-node--plain text { fill: var(--ink-2); }
 
 .wf-packet {
-  fill: #2563eb;
+  fill: var(--chart-7);
   opacity: 0;
 }
 
@@ -233,6 +233,8 @@ onBeforeUnmount(() => {
   margin-top: 0.75rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
+
+.wd-arrow { fill: var(--ink-faint); }
 </style>

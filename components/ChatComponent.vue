@@ -1,45 +1,45 @@
 <template>
-  <div class="flex flex-col h-96 w-96 max-w-2xl border border-gray-200 rounded-lg overflow-hidden mx-auto">
-    <div class="flex-1 overflow-y-auto p-4 bg-gray-50" ref="messagesContainer">
+  <div class="flex flex-col h-96 w-96 max-w-2xl border border-line rounded-lg overflow-hidden mx-auto">
+    <div class="flex-1 overflow-y-auto p-4 bg-surface-sunken" ref="messagesContainer">
       <div v-for="(message, index) in conversationStore.conversationList" :key="message.id"
            :class="['mb-3 flex', message.isUser ? 'justify-end' : 'justify-start']">
-        <div v-if="message.isUser" :class="['max-w-[70%] rounded-lg px-3 py-2 bg-blue-500 text-white']">
+        <div v-if="message.isUser" :class="['max-w-[70%] rounded-lg px-3 py-2 bg-info-solid text-on-solid']">
           <div class="text-xs font-semibold mb-1">You</div>
           <div>{{ message.question }}</div>
-          <div class="text-xs mt-1 text-right text-blue-100">
+          <div class="text-xs mt-1 text-right text-info-fill">
             {{ formatTime(message.time) }}
           </div>
         </div>
-        <div v-else :class="['max-w-[70%] rounded-lg px-3 py-2 bg-white border border-gray-200']">
+        <div v-else :class="['max-w-[70%] rounded-lg px-3 py-2 bg-surface border border-line']">
           <div class="text-xs font-semibold mb-1">Note by Gemini</div>
           <div v-html="message.answer"></div>
-          <div class="text-xs mt-1 text-right text-blue-100">
+          <div class="text-xs mt-1 text-right text-info-fill">
             {{ formatTime(message.time) }}
           </div>
         </div>
       </div>
       <div v-if="isLoading" class="flex justify-start mb-3">
-        <div class="bg-white border border-gray-200 rounded-lg px-3 py-2">
+        <div class="bg-surface border border-line rounded-lg px-3 py-2">
           <div class="flex space-x-2">
-            <div class="w-2 h-2 rounded-full bg-gray-300 animate-bounce"></div>
-            <div class="w-2 h-2 rounded-full bg-gray-300 animate-bounce delay-100"></div>
-            <div class="w-2 h-2 rounded-full bg-gray-300 animate-bounce delay-200"></div>
+            <div class="w-2 h-2 rounded-full bg-line-strong animate-bounce"></div>
+            <div class="w-2 h-2 rounded-full bg-line-strong animate-bounce delay-100"></div>
+            <div class="w-2 h-2 rounded-full bg-line-strong animate-bounce delay-200"></div>
           </div>
         </div>
       </div>
     </div>
-    <div class="flex p-3 bg-white border-t border-gray-200">
+    <div class="flex p-3 bg-surface border-t border-line">
       <input
           v-model="newMessage"
           @keyup.enter="sendMessage"
           placeholder="Type a message..."
           type="text"
-          class="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-300 mr-2"
+          class="flex-1 px-4 py-2 border border-line-strong rounded-full focus:outline-none focus:ring-2 focus:ring-info-line mr-2"
           :disabled="isLoading"
       />
       <button
           @click="sendMessage"
-          class="px-4 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:bg-blue-300"
+          class="px-4 py-2 bg-info-solid text-on-solid rounded-full hover:bg-info-solid focus:outline-none focus:ring-2 focus:ring-info-line disabled:bg-info-solid-soft"
           :disabled="isLoading"
       >
         Send

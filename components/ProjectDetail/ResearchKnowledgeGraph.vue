@@ -71,7 +71,7 @@ const blobs = [
 </script>
 
 <template>
-  <div class="kgp relative py-12 lg:py-24 text-black">
+  <div class="kgp relative py-12 lg:py-24 text-ink">
     <ParallaxBlobs :blobs="blobs"/>
     <SectionProgress/>
 
@@ -87,13 +87,13 @@ const blobs = [
             ]"
             title="Investment Research Knowledge Graph + MCP Server"
             variant="graph">
-          <p class="text-gray-700 leading-relaxed mb-4">
+          <p class="text-ink-2 leading-relaxed mb-4">
             A knowledge graph that turns what investment creators write on Ko-fi, X and Telegram into evidence an
             AI assistant can cite, joined to a hand-built map of the semiconductor supply chain. Assistants reach
             it through a read-only MCP server, so a daily portfolio brief can say who said what, on which date,
             and where the supply chain ties two holdings together.
           </p>
-          <p class="text-gray-600 text-sm leading-relaxed">
+          <p class="text-ink-muted text-sm leading-relaxed">
             The graph holds what creators said, not verified facts, and every answer keeps that line: a claim is
             cited as the creator's view, with its id and date. The source is private and the posts are paid
             content, so this page describes the system only.
@@ -105,7 +105,7 @@ const blobs = [
         <h2 v-reveal:words="{ each: 0.07 }" class="text-2xl md:text-3xl font-semibold mb-3">
           From a post to a citable claim
         </h2>
-        <p v-reveal="{ y: 22 }" class="text-gray-600 leading-relaxed mb-6">
+        <p v-reveal="{ y: 22 }" class="text-ink-muted leading-relaxed mb-6">
           Six stops, each shown as the file it produces (simplified samples, not real records). Most of them are
           checks rather than transformations, because an assistant answering from this graph is only as
           trustworthy as the weakest link between a sentence and the node it became.
@@ -117,16 +117,16 @@ const blobs = [
         <h2 v-reveal:words="{ each: 0.07 }" class="text-2xl md:text-3xl font-semibold mb-3">
           The supply chain underneath
         </h2>
-        <p v-reveal="{ y: 22 }" class="text-gray-600 leading-relaxed mb-6">
+        <p v-reveal="{ y: 22 }" class="text-ink-muted leading-relaxed mb-6">
           A second graph maps the semiconductor industry: who supplies whom, who competes, which technologies
           each company depends on, and which chokepoints a single firm controls. It was built for
           relationship-based screening, such as listing every chokepoint held by exactly one company, and a daily
           scheduled agent adds news as new nodes without ever editing what is already there.
         </p>
         <div v-reveal:stagger="{ each: 0.1, y: 24, clear: true }" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <div v-for="s in chainStats" :key="s.label" class="kgp-card rounded-lg bg-gray-50 p-5 text-center">
-            <div class="text-3xl font-bold text-purple-600"><CountUp :value="s.value"/></div>
-            <div class="text-sm text-gray-600 mt-1">{{ s.label }}</div>
+          <div v-for="s in chainStats" :key="s.label" class="kgp-card rounded-lg bg-surface-sunken p-5 text-center">
+            <div class="text-3xl font-bold text-accent-link"><CountUp :value="s.value"/></div>
+            <div class="text-sm text-ink-muted mt-1">{{ s.label }}</div>
           </div>
         </div>
         <div v-reveal:wipe>
@@ -138,7 +138,7 @@ const blobs = [
         <h2 v-reveal:words="{ each: 0.07 }" class="text-2xl md:text-3xl font-semibold mb-3">
           Choosing the extraction model on evidence
         </h2>
-        <p v-reveal="{ y: 22 }" class="text-gray-600 leading-relaxed mb-6">
+        <p v-reveal="{ y: 22 }" class="text-ink-muted leading-relaxed mb-6">
           Before running the whole archive, I benchmarked extraction models against the validator. The chosen
           model found the most claims while keeping every one attributed and never putting a number in a claim
           that was not in its quote.
@@ -152,7 +152,7 @@ const blobs = [
         <h2 v-reveal:words="{ each: 0.07 }" class="text-2xl md:text-3xl font-semibold mb-3">
           Read only by construction
         </h2>
-        <p v-reveal="{ y: 22 }" class="text-gray-600 leading-relaxed mb-6">
+        <p v-reveal="{ y: 22 }" class="text-ink-muted leading-relaxed mb-6">
           The MCP server hands Cypher access to a model, so it cannot rely on the model behaving. Three
           independent layers each block a write on their own.
         </p>
@@ -160,26 +160,26 @@ const blobs = [
           <ReadOnlyGuard/>
         </div>
         <div v-reveal:stagger="{ each: 0.12, y: 28, clear: true }" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <article class="kgp-card rounded-lg bg-gray-50 p-6">
+          <article class="kgp-card rounded-lg bg-surface-sunken p-6">
             <span class="kgp-num">1</span>
             <h3 class="text-lg font-semibold mb-3">Keyword guard</h3>
-            <p class="text-gray-700 leading-relaxed text-sm">
+            <p class="text-ink-2 leading-relaxed text-sm">
               Write clauses such as CREATE, MERGE, SET and DELETE are rejected before the query leaves the
               server, and procedures must be on an allowlist.
             </p>
           </article>
-          <article class="kgp-card rounded-lg bg-gray-50 p-6">
+          <article class="kgp-card rounded-lg bg-surface-sunken p-6">
             <span class="kgp-num">2</span>
             <h3 class="text-lg font-semibold mb-3">Always rolled back</h3>
-            <p class="text-gray-700 leading-relaxed text-sm">
+            <p class="text-ink-2 leading-relaxed text-sm">
               Every query runs inside an explicit transaction that is rolled back, so even a write that slipped
               past the guard never commits.
             </p>
           </article>
-          <article class="kgp-card rounded-lg bg-gray-50 p-6">
+          <article class="kgp-card rounded-lg bg-surface-sunken p-6">
             <span class="kgp-num">3</span>
             <h3 class="text-lg font-semibold mb-3">Result check</h3>
-            <p class="text-gray-700 leading-relaxed text-sm">
+            <p class="text-ink-2 leading-relaxed text-sm">
               Neo4j reports a query type with each result. Anything not marked as read is discarded and reported
               instead of returned.
             </p>
@@ -193,9 +193,9 @@ const blobs = [
         </h2>
 
         <div v-reveal:stagger="{ each: 0.14, y: 32, clear: true }" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <article class="kgp-card rounded-lg bg-gray-50 p-6">
+          <article class="kgp-card rounded-lg bg-surface-sunken p-6">
             <h3 class="text-xl font-semibold mb-4">The graphs</h3>
-            <ul v-reveal:stagger="{ each: 0.1, x: -16, y: 0 }" class="space-y-3 text-gray-700 leading-relaxed">
+            <ul v-reveal:stagger="{ each: 0.1, x: -16, y: 0 }" class="space-y-3 text-ink-2 leading-relaxed">
               <li>Designed the ontology for both graphs (creators, posts, claims, trades, companies, layers,
                 technologies, chokepoints) and the join that lets a question cross from one to the other.
               </li>
@@ -208,9 +208,9 @@ const blobs = [
             </ul>
           </article>
 
-          <article class="kgp-card rounded-lg bg-gray-50 p-6">
+          <article class="kgp-card rounded-lg bg-surface-sunken p-6">
             <h3 class="text-xl font-semibold mb-4">The agent layer</h3>
-            <ul v-reveal:stagger="{ each: 0.1, x: -16, y: 0 }" class="space-y-3 text-gray-700 leading-relaxed">
+            <ul v-reveal:stagger="{ each: 0.1, x: -16, y: 0 }" class="space-y-3 text-ink-2 leading-relaxed">
               <li>Built a remote MCP server in TypeScript on Cloudflare Workers with bearer-token auth and
                 purpose-built tools for freshness, entity resolution, claims, stance history, price levels and
                 supply-chain paths, plus a guarded Cypher tool.
@@ -241,7 +241,7 @@ const blobs = [
 
 .kgp-card:hover {
   transform: translateY(-4px);
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 18px 36px -18px rgba(124, 58, 237, 0.45);
 }
 
@@ -252,8 +252,8 @@ const blobs = [
   width: 1.8rem;
   height: 1.8rem;
   border-radius: 999px;
-  background: #ede9fe;
-  color: #6d28d9;
+  background: var(--accent-fill);
+  color: var(--accent-text);
   font-weight: 800;
   font-size: 0.85rem;
   margin-bottom: 0.75rem;

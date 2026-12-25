@@ -43,10 +43,15 @@ const props = withDefaults(defineProps<{
   /** viewport heights of travel per stop; the demo spends roughly half a screen each */
   pace?: number
 }>(), {
-  hint: 'Scroll, and follow it down',
+  hint: '',
   accent: 'violet',
   pace: 50
 })
+
+const {t} = useI18n()
+
+/** callers own their stops and normally their hint; this is the fallback */
+const hintText = computed(() => props.hint || t('common.scrollHint'))
 
 /** line icons drawn in a 24x24 box, stroked so one rule styles them all */
 const ICONS: Record<string, Prim[]> = {
@@ -229,7 +234,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="root" :class="['jp', `jp--${accent}`]">
-    <p class="jp__hint">{{ hint }}</p>
+    <p class="jp__hint">{{ hintText }}</p>
 
     <div :style="{ '--stage-h': stageHeight }" class="jp__stage">
       <svg :viewBox="viewBox" aria-hidden="true" class="jp__svg">
@@ -285,16 +290,16 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .jp {
-  --accent: #7c3aed;
-  --accent-soft: #c4b5fd;
-  --accent-wash: #f5f3ff;
+  --accent: var(--accent-link);
+  --accent-soft: var(--accent-dim);
+  --accent-wash: var(--accent-fill-soft);
   margin-bottom: 2rem;
 }
 
 .jp--amber {
-  --accent: #d97706;
-  --accent-soft: #fcd34d;
-  --accent-wash: #fffbeb;
+  --accent: var(--warn-icon);
+  --accent-soft: var(--warn-dim);
+  --accent-wash: var(--warn-fill-soft);
 }
 
 .jp__hint {
@@ -303,7 +308,7 @@ onBeforeUnmount(() => {
   font-size: 0.74rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 /* the stacked form, which is also what a phone and reduced motion get */
@@ -330,8 +335,8 @@ onBeforeUnmount(() => {
      element here; static is what makes an offset property inert, where relative
      would shift each card out of the stacked column */
   position: static;
-  background: #fff;
-  border: 1px solid #eef0f3;
+  background: var(--surface);
+  border: 1px solid var(--surface-well);
   border-radius: 0.9rem;
   padding: 1.15rem 1.3rem 1.35rem;
 }
@@ -377,7 +382,7 @@ onBeforeUnmount(() => {
   display: block;
   font-size: 1.25rem;
   font-weight: 700;
-  color: #e5e7eb;
+  color: var(--border-strong);
   font-variant-numeric: tabular-nums;
 }
 
@@ -386,14 +391,14 @@ onBeforeUnmount(() => {
   font-size: 0.7rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .jp__title {
   margin: 0 0 0.25rem;
   font-size: 1.15rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
 }
 
 .jp__period {
@@ -407,7 +412,7 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 0.88rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .jp__points {
@@ -423,7 +428,7 @@ onBeforeUnmount(() => {
   padding-left: 0.95rem;
   font-size: 0.86rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .jp__points li::before {
@@ -467,7 +472,7 @@ onBeforeUnmount(() => {
   --on: 0;
   position: absolute;
   width: 44%;
-  box-shadow: 0 20px 44px -34px rgba(17, 24, 39, 0.55);
+  box-shadow: 0 20px 44px -34px rgb(var(--c-ink) / 0.55);
   /* asleep until the token is nearly on it */
   opacity: calc(0.32 + var(--on) * 0.68);
 }
@@ -486,8 +491,8 @@ onBeforeUnmount(() => {
   inset: 0;
   border-radius: 999px;
   border: 2px solid var(--accent-soft);
-  background: #fff;
-  box-shadow: 0 0 0 calc(var(--on) * 7px) rgba(124, 58, 237, 0.13);
+  background: var(--surface);
+  box-shadow: 0 0 0 calc(var(--on) * 7px) rgb(var(--c-accent-link) / 0.13);
 }
 
 .jp__token {
@@ -501,7 +506,7 @@ onBeforeUnmount(() => {
   height: 2.3rem;
   border-radius: 999px;
   background: var(--accent);
-  box-shadow: 0 10px 24px -12px rgba(124, 58, 237, 0.95);
+  box-shadow: 0 10px 24px -12px rgb(var(--c-accent-link) / 0.95);
   z-index: 3;
 }
 
@@ -509,7 +514,7 @@ onBeforeUnmount(() => {
   width: 1.15rem;
   height: 1.15rem;
   fill: none;
-  stroke: #fff;
+  stroke: var(--on-solid);
   stroke-width: 2;
   stroke-linejoin: round;
 }

@@ -31,6 +31,14 @@ type Round = {
 
 const props = defineProps<{ round: Round }>()
 
+const {tm} = useI18n()
+
+/** the panel's own chrome; the round's content comes from whoever renders it */
+const copy = tm({
+  en: {outcome: 'What came out', gate: 'The gate', gateSub: 'all four, or it does not ship', before: 'before', after: 'after'},
+  th: {outcome: 'ผลที่ออกมา', gate: 'ด่านตรวจ', gateSub: 'ครบทั้งสี่ข้อ ไม่งั้นไม่ปล่อย', before: 'ก่อน', after: 'หลัง'}
+})
+
 /** keyed rather than an array, because GSAP reads an array target as many targets */
 const num = reactive<Record<string, number>>(
     Object.fromEntries(props.round.metrics.flatMap((m, i) => [[`b${i}`, m.before], [`a${i}`, m.after]]))
@@ -118,11 +126,11 @@ onBeforeUnmount(() => tl?.kill())
     <div class="tro__panels">
       <div class="tro__panel">
         <p class="tro__plabel">
-          What came out
+          {{ copy.outcome }}
           <em>{{ round.compared }} · {{ round.scope }}</em>
         </p>
         <div class="tro__mhead">
-          <span></span><span>before</span><span>after</span>
+          <span></span><span>{{ copy.before }}</span><span>{{ copy.after }}</span>
         </div>
         <div v-for="(m, i) in round.metrics" :key="m.label" class="tro__mrow">
           <span class="tro__mname">{{ m.label }}</span>
@@ -133,8 +141,8 @@ onBeforeUnmount(() => tl?.kill())
 
       <div class="tro__panel tro__panel--gate">
         <p class="tro__plabel">
-          The gate
-          <em>all four, or it does not ship</em>
+          {{ copy.gate }}
+          <em>{{ copy.gateSub }}</em>
         </p>
         <ul class="tro__checks">
           <li v-for="c in round.checks" :key="c.label" class="tro-check">
@@ -164,18 +172,18 @@ onBeforeUnmount(() => tl?.kill())
 
 <style scoped>
 .tro {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--surface);
   padding: 1.15rem;
 }
 
 .tro.is-shipped {
-  border-color: #ddd6fe;
+  border-color: var(--accent-line);
 }
 
 .tro.is-held {
-  border-color: #fde68a;
+  border-color: var(--warn-line);
 }
 
 .tro__head {
@@ -190,27 +198,27 @@ onBeforeUnmount(() => tl?.kill())
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #6d28d9;
+  color: var(--accent-text);
 }
 
 .tro__branch {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.7rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .tro__title {
   margin: 0.4rem 0 0.35rem;
   font-size: 1.1rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
 }
 
 .tro__idea {
   margin: 0 0 0.9rem;
   font-size: 0.85rem;
   line-height: 1.65;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .tro__setup {
@@ -223,21 +231,21 @@ onBeforeUnmount(() => tl?.kill())
 .tro__set {
   display: flex;
   flex-direction: column;
-  border: 1px solid #f1f1f6;
+  border: 1px solid var(--border-soft);
   border-radius: 0.45rem;
   padding: 0.35rem 0.6rem;
-  background: #fcfcfe;
+  background: var(--surface-sunken);
 }
 
 .tro__set em {
   font-style: normal;
   font-size: 0.64rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .tro__set strong {
   font-size: 0.82rem;
-  color: #111827;
+  color: var(--ink);
 }
 
 .tro__panels {
@@ -248,19 +256,19 @@ onBeforeUnmount(() => tl?.kill())
 
 .tro__panel {
   border-radius: 0.6rem;
-  background: #fbfbfd;
+  background: var(--surface-sunken);
   padding: 0.85rem;
 }
 
 .tro__panel--gate {
-  background: #fcfbff;
+  background: var(--accent-fill-soft);
 }
 
 .tro__plabel {
   margin: 0 0 0.65rem;
   font-size: 0.76rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
 }
 
 .tro__plabel em {
@@ -268,7 +276,7 @@ onBeforeUnmount(() => tl?.kill())
   font-style: normal;
   font-weight: 400;
   font-size: 0.68rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .tro__mhead,
@@ -283,7 +291,7 @@ onBeforeUnmount(() => tl?.kill())
   font-size: 0.64rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #c4b5fd;
+  color: var(--accent-dim);
   text-align: right;
 }
 
@@ -294,27 +302,27 @@ onBeforeUnmount(() => tl?.kill())
 
 .tro__mname {
   font-size: 0.76rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .tro__mval {
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .tro__mval--after {
   font-weight: 600;
-  color: #6b7280;
+  color: var(--ink-dim);
 }
 
 .tro__mval--after.is-good {
-  color: #6d28d9;
+  color: var(--accent-text);
 }
 
 .tro__mval--after.is-bad {
-  color: #b45309;
+  color: var(--warn-text);
 }
 
 .tro__checks {
@@ -350,24 +358,24 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .tro-mark.is-pass {
-  background: #ede9fe;
+  background: var(--accent-fill);
 }
 
 .tro-mark.is-pass svg {
-  stroke: #6d28d9;
+  stroke: var(--accent-text);
 }
 
 .tro-mark.is-fail {
-  background: #fee2e2;
+  background: var(--danger-fill);
 }
 
 .tro-mark.is-fail svg {
-  stroke: #dc2626;
+  stroke: var(--danger-text);
 }
 
 .tro__ctext {
   font-size: 0.78rem;
-  color: #111827;
+  color: var(--ink);
   line-height: 1.4;
 }
 
@@ -375,7 +383,7 @@ onBeforeUnmount(() => tl?.kill())
   display: block;
   font-style: normal;
   font-size: 0.7rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .tro__verdict {
@@ -395,13 +403,13 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .tro__verdict.is-held {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warn-fill);
+  color: var(--warn-text-strong);
 }
 
 .tro__verdict.is-shipped {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: var(--accent-fill);
+  color: var(--accent-text-strong);
 }
 
 @media (max-width: 900px) {

@@ -1,6 +1,6 @@
 <!-- LogoSlider.vue -->
 <template>
-  <div v-reveal="{ y: 20 }" class="relative overflow-hidden bg-white py-12">
+  <div v-reveal="{ y: 20 }" class="relative overflow-hidden bg-surface py-12">
     <div class="max-w-4xl mx-auto px-4">
       <div class="w-full overflow-hidden">
         <!-- Animated Logo Container -->

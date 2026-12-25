@@ -52,6 +52,6 @@ onBeforeUnmount(() => ctx?.revert());
   height: 100%;
   transform: scaleX(0);
   transform-origin: left center;
-  background: linear-gradient(90deg, #8b5cf6, #f59e0b);
+  background: linear-gradient(90deg, var(--accent-solid), var(--warn-solid));
 }
 </style>

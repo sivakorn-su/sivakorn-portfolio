@@ -121,8 +121,8 @@ onBeforeUnmount(() => tl?.revert())
 
 <style scoped>
 .cr {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem 1.25rem 1rem;
 }
@@ -137,20 +137,20 @@ onBeforeUnmount(() => tl?.revert())
 .cr__title {
   font-size: 1rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
 }
 
 .cr__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .cr__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .cr__grid {
@@ -165,7 +165,7 @@ onBeforeUnmount(() => tl?.revert())
 }
 
 .cr-folder {
-  background: #f9fafb;
+  background: var(--surface-sunken);
   border-radius: 0.5rem;
   padding: 1rem;
 }
@@ -174,7 +174,7 @@ onBeforeUnmount(() => tl?.revert())
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.85rem;
   font-weight: 700;
-  color: #4c1d95;
+  color: var(--accent-text-strong);
   margin-bottom: 0.6rem;
 }
 
@@ -183,15 +183,15 @@ onBeforeUnmount(() => tl?.revert())
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.35rem 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--border);
 }
 
-.cr-file__check { color: #16a34a; font-weight: 700; font-size: 0.8rem; }
-.cr-file__name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; color: #111827; }
-.cr-file__note { font-size: 0.75rem; color: #6b7280; margin-left: auto; text-align: right; }
+.cr-file__check { color: var(--ok-text); font-weight: 700; font-size: 0.8rem; }
+.cr-file__name { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; color: var(--ink); }
+.cr-file__note { font-size: 0.75rem; color: var(--ink-dim); margin-left: auto; text-align: right; }
 
 .cr-review {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 1rem;
 }
@@ -199,7 +199,7 @@ onBeforeUnmount(() => tl?.revert())
 .cr-review__head {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
   margin-bottom: 0.6rem;
 }
 
@@ -227,8 +227,8 @@ onBeforeUnmount(() => tl?.revert())
   font-weight: 600;
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
-  border: 1px solid #d1d5db;
-  color: #374151;
+  border: 1px solid var(--border-strong);
+  color: var(--ink-2);
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
@@ -240,8 +240,8 @@ onBeforeUnmount(() => tl?.revert())
 
 .cr-toast {
   font-size: 0.75rem;
-  color: #1e3a8a;
-  background: #dbeafe;
+  color: var(--info-text);
+  background: var(--info-fill);
   border-radius: 0.4rem;
   padding: 0.3rem 0.5rem;
   margin-bottom: 0.6rem;
@@ -257,7 +257,7 @@ onBeforeUnmount(() => tl?.revert())
 
 .cr-outcome__label {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--ink-dim);
   margin-right: 0.2rem;
 }
 
@@ -266,20 +266,20 @@ onBeforeUnmount(() => tl?.revert())
   font-weight: 600;
   border-radius: 999px;
   padding: 0.15rem 0.6rem;
-  background: #f3f4f6;
-  color: #9ca3af;
+  background: var(--border-soft);
+  color: var(--ink-faint);
   transition: background 0.3s, color 0.3s;
 }
 
 .cr-pill--on {
-  background: #ede9fe;
-  color: #6d28d9;
+  background: var(--accent-fill);
+  color: var(--accent-text);
 }
 
 .cr__caption {
   margin-top: 0.75rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 </style>

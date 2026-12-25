@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, reactive, ref} from 'vue'
+import {computed,onBeforeUnmount, reactive, ref} from 'vue'
 import gsap from 'gsap'
 import {TextPlugin} from 'gsap/TextPlugin'
 import {usePlayInView} from '~/composables/usePlayInView'
@@ -16,17 +16,51 @@ import {usePlayInView} from '~/composables/usePlayInView'
  * a business knowledge base, not output from the real system.
  */
 
-const QUESTION = 'How long do enterprise customers have to request a refund?'
-const ANSWER = 'Enterprise customers have 30 days from the invoice date to request a refund.'
+const {tm} = useI18n()
 
-const passages = [
-  {name: 'Refund policy', locus: 'p. 2', score: 0.89, hit: true},
-  {name: 'Enterprise terms', locus: 'p. 7', score: 0.81, hit: true},
-  {name: 'Shipping FAQ', locus: 'p. 1', score: 0.34, hit: false},
-  {name: 'Onboarding guide', locus: 'p. 5', score: 0.28, hit: false}
+const copy = tm({
+  en: {
+    question: 'How long do enterprise customers have to request a refund?',
+    answer: 'Enterprise customers have 30 days from the invoice date to request a refund.',
+    passages: ['Refund policy', 'Enterprise terms', 'Shipping FAQ', 'Onboarding guide'],
+    stages: ['Ask', 'Embed', 'Retrieve', 'Answer'],
+    replay: '↻ Replay',
+    whoAsk: 'Question',
+    whoAnswer: 'Answer',
+    indexLead: 'Closest passages LightRAG brought back',
+    cites: 'Grounded in Refund policy p. 2 and Enterprise terms p. 7',
+    caption: 'The two passages that scored highest are the only ones folded into the prompt. The rest of the knowledge base never reaches the model, which is what keeps the prompt small enough to stay affordable.',
+    note: 'Illustrative question and scores — not output from the real system.'
+  },
+  th: {
+    question: 'ลูกค้าองค์กรมีเวลากี่วันในการขอคืนเงิน',
+    answer: 'ลูกค้าองค์กรมีเวลา 30 วันนับจากวันที่ในใบแจ้งหนี้ในการขอคืนเงิน',
+    passages: ['นโยบายคืนเงิน', 'เงื่อนไขสำหรับองค์กร', 'คำถามที่พบบ่อยเรื่องการจัดส่ง', 'คู่มือเริ่มต้นใช้งาน'],
+    stages: ['ถาม', 'แปลงเป็นเวกเตอร์', 'ค้นคืน', 'ตอบ'],
+    replay: '↻ เล่นอีกครั้ง',
+    whoAsk: 'คำถาม',
+    whoAnswer: 'คำตอบ',
+    indexLead: 'ย่อหน้าที่ใกล้ที่สุดที่ LightRAG ดึงกลับมา',
+    cites: 'อ้างอิงจาก นโยบายคืนเงิน หน้า 2 และ เงื่อนไขสำหรับองค์กร หน้า 7',
+    caption: 'มีแค่สองย่อหน้าที่ได้คะแนนสูงสุดเท่านั้นที่ถูกพับเข้าไปใน prompt ส่วนที่เหลือของคลังความรู้ไปไม่ถึงโมเดลเลย ซึ่งเป็นสิ่งที่ทำให้ prompt เล็กพอจะจ่ายไหว',
+    note: 'คำถามและคะแนนเป็นตัวอย่าง ไม่ใช่ผลลัพธ์จากระบบจริง'
+  }
+})
+
+const QUESTION = computed(() => copy.value.question)
+const ANSWER = computed(() => copy.value.answer)
+
+/** scores and page numbers are the same in both languages; only the names change */
+const PASSAGE_SHAPE = [
+  {locus: 'p. 2', score: 0.89, hit: true},
+  {locus: 'p. 7', score: 0.81, hit: true},
+  {locus: 'p. 1', score: 0.34, hit: false},
+  {locus: 'p. 5', score: 0.28, hit: false}
 ]
 
-const stageNames = ['Ask', 'Embed', 'Retrieve', 'Answer']
+const passages = computed(() => PASSAGE_SHAPE.map((x, i) => ({...x, name: copy.value.passages[i]})))
+
+const stageNames = computed(() => copy.value.stages)
 const stage = ref(3)
 
 /**
@@ -35,7 +69,7 @@ const stage = ref(3)
  * separate targets, so tweening one index of it does not do what it looks like.
  */
 const shown = reactive<Record<string, number>>(
-    Object.fromEntries(passages.map((p, i) => [`s${i}`, p.score]))
+    Object.fromEntries(PASSAGE_SHAPE.map((p, i) => [`s${i}`, p.score]))
 )
 
 const root = ref<HTMLElement | null>(null)
@@ -67,7 +101,7 @@ const prime = () => {
 
   p.question!.textContent = ''
   p.answer!.textContent = ''
-  passages.forEach((_, i) => (shown[`s${i}`] = 0))
+  PASSAGE_SHAPE.forEach((_, i) => (shown[`s${i}`] = 0))
   stage.value = 0
 
   gsap.set(p.rows, {opacity: 0.45})
@@ -82,9 +116,9 @@ const play = () => {
   tl?.kill()
 
   if (reduced()) {
-    p.question!.textContent = QUESTION
-    p.answer!.textContent = ANSWER
-    passages.forEach((s, i) => (shown[`s${i}`] = s.score))
+    p.question!.textContent = QUESTION.value
+    p.answer!.textContent = ANSWER.value
+    PASSAGE_SHAPE.forEach((s, i) => (shown[`s${i}`] = s.score))
     stage.value = 3
     gsap.set([p.rows, p.answerRow], {clearProps: 'all'})
     return
@@ -95,7 +129,7 @@ const play = () => {
   tl = gsap.timeline()
 
   // 1. the question is typed, one character at a time
-  tl.to(p.question, {duration: 1.5, ease: 'none', text: {value: QUESTION, delimiter: ''}})
+  tl.to(p.question, {duration: 1.5, ease: 'none', text: {value: QUESTION.value, delimiter: ''}})
 
   // 2. it becomes a vector — a beat, held just long enough to read the label
   tl.call(() => (stage.value = 1))
@@ -105,7 +139,7 @@ const play = () => {
   tl.call(() => (stage.value = 2))
     .to(p.scan, {scaleY: 1, duration: 0.9, ease: 'power1.inOut'}, '<')
 
-  passages.forEach((passage, i) => {
+  passages.value.forEach((passage, i) => {
     const at = `<${i ? 0.16 : 0.1}`
     tl.to(shown, {[`s${i}`]: passage.score, duration: 0.5, ease: 'power1.out'}, at)
       .to(p.rows[i], {opacity: passage.hit ? 1 : 0.5, duration: 0.4}, '<')
@@ -116,7 +150,7 @@ const play = () => {
   // 4. only the passages that matched reach the answer
   tl.call(() => (stage.value = 3))
     .to(p.answerRow, {autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out'}, '<')
-    .to(p.answer, {duration: 1.6, ease: 'none', text: {value: ANSWER, delimiter: ''}}, '<0.2')
+    .to(p.answer, {duration: 1.6, ease: 'none', text: {value: ANSWER.value, delimiter: ''}}, '<0.2')
 }
 
 if (import.meta.client) gsap.registerPlugin(TextPlugin)
@@ -134,18 +168,18 @@ onBeforeUnmount(() => tl?.kill())
           {{ i + 1 }}. {{ name }}
         </span>
       </div>
-      <button class="qj__replay" type="button" @click="play">↻ Replay</button>
+      <button class="qj__replay" type="button" @click="play">{{ copy.replay }}</button>
     </div>
 
     <div class="qj__row qj__row--ask">
-      <span class="qj__who">Question</span>
+      <span class="qj__who">{{ copy.whoAsk }}</span>
       <p class="qj__bubble qj__bubble--user">
         <span class="qj__typed">{{ QUESTION }}</span><span v-if="stage === 0" aria-hidden="true" class="qj__caret"></span>
       </p>
     </div>
 
     <div class="qj__index">
-      <p class="qj__lead">Closest passages LightRAG brought back</p>
+      <p class="qj__lead">{{ copy.indexLead }}</p>
       <div class="qj__list">
         <span aria-hidden="true" class="qj__scan"></span>
         <div v-for="(passage, i) in passages" :key="passage.name" :class="['qj__passage', passage.hit && 'is-hit']">
@@ -157,25 +191,24 @@ onBeforeUnmount(() => tl?.kill())
     </div>
 
     <div class="qj__row qj__row--answer">
-      <span class="qj__who">Answer</span>
+      <span class="qj__who">{{ copy.whoAnswer }}</span>
       <p class="qj__bubble qj__bubble--bot">
         <span class="qj__answered">{{ ANSWER }}</span>
       </p>
-      <p class="qj__cites">Grounded in Refund policy p. 2 and Enterprise terms p. 7</p>
+      <p class="qj__cites">{{ copy.cites }}</p>
     </div>
 
     <figcaption class="qj__caption">
-      The two passages that scored highest are the only ones folded into the prompt. The rest of the knowledge base
-      never reaches the model, which is what keeps the prompt small enough to stay affordable.
-      <span class="qj__note">Illustrative question and scores — not output from the real system.</span>
+      {{ copy.caption }}
+      <span class="qj__note">{{ copy.note }}</span>
     </figcaption>
   </figure>
 </template>
 
 <style scoped>
 .qj {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -197,26 +230,26 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .qj__stage {
-  color: #9ca3af;
+  color: var(--ink-faint);
   transition: color 0.3s;
 }
 
 .qj__stage.is-on {
-  color: #111827;
+  color: var(--ink);
   font-weight: 600;
 }
 
 .qj__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .qj__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .qj__row {
@@ -228,7 +261,7 @@ onBeforeUnmount(() => tl?.kill())
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
   margin-bottom: 0.35rem;
 }
 
@@ -242,15 +275,15 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .qj__bubble--user {
-  background: #f5f3ff;
-  border: 1px solid #ddd6fe;
-  color: #1f2937;
+  background: var(--accent-fill-soft);
+  border: 1px solid var(--accent-line);
+  color: var(--ink-2);
 }
 
 .qj__bubble--bot {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #1f2937;
+  background: var(--warn-fill-soft);
+  border: 1px solid var(--warn-line);
+  color: var(--ink-2);
 }
 
 .qj__caret {
@@ -258,7 +291,7 @@ onBeforeUnmount(() => tl?.kill())
   width: 2px;
   height: 1em;
   vertical-align: text-bottom;
-  background: #7c3aed;
+  background: var(--accent-link);
   margin-left: 2px;
   animation: qj-blink 1s steps(1) infinite;
 }
@@ -277,13 +310,13 @@ onBeforeUnmount(() => tl?.kill())
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
   margin: 0 0 0.45rem;
 }
 
 .qj__list {
   position: relative;
-  border: 1px solid #f3f4f6;
+  border: 1px solid var(--border-soft);
   border-radius: 0.6rem;
   overflow: hidden;
 }
@@ -293,7 +326,7 @@ onBeforeUnmount(() => tl?.kill())
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: linear-gradient(180deg, rgba(124, 58, 237, 0.09), rgba(124, 58, 237, 0));
+  background: linear-gradient(180deg, rgb(var(--c-accent-link) / 0.09), rgb(var(--c-accent-link) / 0));
   pointer-events: none;
 }
 
@@ -304,16 +337,16 @@ onBeforeUnmount(() => tl?.kill())
   gap: 0.75rem;
   padding: 0.6rem 0.85rem;
   font-size: 0.88rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .qj__passage + .qj__passage {
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-soft);
 }
 
 .qj__passage.is-hit {
-  background: #f5f3ff;
-  color: #111827;
+  background: var(--accent-fill-soft);
+  color: var(--ink);
 }
 
 .qj__passage-name {
@@ -321,39 +354,39 @@ onBeforeUnmount(() => tl?.kill())
 }
 
 .qj__passage-locus {
-  color: #9ca3af;
+  color: var(--ink-faint);
   font-size: 0.8rem;
 }
 
 .qj__passage-score {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--ink-dim);
   min-width: 2.6rem;
   text-align: right;
 }
 
 .qj__passage.is-hit .qj__passage-score {
-  color: #7c3aed;
+  color: var(--accent-link);
 }
 
 .qj__cites {
   margin: 0.45rem 0 0;
   font-size: 0.8rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .qj__caption {
   margin-top: 1.1rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .qj__note {
   display: block;
   margin-top: 0.35rem;
-  color: #9ca3af;
+  color: var(--ink-faint);
   font-size: 0.8rem;
 }
 

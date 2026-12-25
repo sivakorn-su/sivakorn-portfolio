@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref} from 'vue'
 
+const {t} = useI18n()
+
 interface Prop {
   item: any
 }
@@ -46,16 +48,16 @@ onMounted(() => {
         v-else
         aria-hidden="true"
         class="w-full h-48 rounded-t-lg flex items-center justify-center
-               bg-gradient-to-br from-purple-100 via-white to-amber-100"
+               bg-gradient-to-br from-accent-fill via-surface to-warn-fill"
     >
       <span class="text-4xl">🧩</span>
     </div>
 
     <div class="space-y-2 mt-4">
-      <h4 class="font-medium group-hover:text-purple-500 transition-colors">
+      <h4 class="font-medium group-hover:text-accent-link transition-colors">
         {{ item.label }}
       </h4>
-      <p class="text-gray-600  text-sm">
+      <p class="text-ink-muted  text-sm">
         {{ item.description }}
       </p>
     </div>
@@ -63,14 +65,14 @@ onMounted(() => {
       <NuxtLink
           v-if="!isExternal"
           :to="item.link"
-          class="group-hover:bg-purple-50 text-purple-500  rounded-lg py-2 px-4 inline-block transition-colors"
+          class="group-hover:bg-accent-fill-soft text-accent-link  rounded-lg py-2 px-4 inline-block transition-colors"
       >
         View Project
       </NuxtLink>
       <a
           v-else
           :href="item.link"
-          class="group-hover:bg-purple-50 text-purple-500  rounded-lg py-2 px-4 inline-block transition-colors"
+          class="group-hover:bg-accent-fill-soft text-accent-link  rounded-lg py-2 px-4 inline-block transition-colors"
           rel="noopener noreferrer"
           target="_blank"
       >

@@ -4,6 +4,8 @@ import {animate, utils} from 'animejs'
 import {usePlayInView} from '~/composables/usePlayInView'
 import {dtw, referenceContour, warpedContour} from '~/composables/useDtw'
 
+const colorMode = useColorMode()
+
 /**
  * The speaker-similarity matrix, computed live rather than screenshotted. Eight
  * speakers, each a different speaking rate and baseline pitch, every pair run
@@ -34,15 +36,22 @@ const cells = computed(() =>
   matrix.flatMap((row, i) => row.map((v, j) => ({i, j, v, key: `${i}-${j}`})))
 )
 
-/** blue (similar) → white → red (different), the convention the study's plots use */
+/**
+ * Blue (similar) through the page's own neutral to red (different), which is the
+ * convention the study's own plots use. The midpoint is the surface rather than a
+ * fixed white, so the scale keeps its shape when the theme flips.
+ */
+const BLUE: [number, number, number] = [59, 102, 184]
+const RED: [number, number, number] = [255, 90, 56]
+
 const colorFor = (v: number) => {
   const t = maxD ? v / maxD : 0
-  if (t < 0.5) {
-    const k = t / 0.5
-    return `rgb(${Math.round(59 + k * 196)}, ${Math.round(102 + k * 153)}, ${Math.round(184 + k * 71)})`
-  }
-  const k = (t - 0.5) / 0.5
-  return `rgb(255, ${Math.round(255 - k * 165)}, ${Math.round(255 - k * 199)})`
+  // read so a theme change re-renders the cells; the ramp is measured, not reactive
+  void colorMode.value
+  const neutral = rampNeutral()
+  return t < 0.5
+      ? mixFromNeutral(BLUE, 1 - t / 0.5, neutral)
+      : mixFromNeutral(RED, (t - 0.5) / 0.5, neutral)
 }
 
 const hovered = ref<{i: number; j: number; v: number} | null>(null)
@@ -110,7 +119,7 @@ onBeforeUnmount(() => {
               v-for="cell in cells.filter(c => c.i === i)"
               :key="cell.key"
               :class="['hm-cell', hovered && (hovered.i === cell.i || hovered.j === cell.j) && 'is-lit']"
-              :style="{background: cell.i === cell.j ? '#eef2ff' : colorFor(cell.v)}"
+              :style="{background: cell.i === cell.j ? 'var(--accent-fill-soft)' : colorFor(cell.v)}"
               @mouseenter="hovered = cell"
               @mouseleave="hovered = null"
           >{{ cell.i === cell.j ? '—' : cell.v.toFixed(2) }}</div>
@@ -137,8 +146,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hm {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -146,7 +155,7 @@ onBeforeUnmount(() => {
 .hm__title {
   font-size: 1rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
   letter-spacing: 0;
   margin-bottom: 0.9rem;
 }
@@ -171,7 +180,7 @@ onBeforeUnmount(() => {
   place-items: center;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--ink-dim);
 }
 
 .hm__head--row {
@@ -186,20 +195,20 @@ onBeforeUnmount(() => {
   border-radius: 3px;
   font-size: 0.65rem;
   font-variant-numeric: tabular-nums;
-  color: #1f2937;
+  color: var(--ink-2);
   cursor: default;
   transition: outline-color 0.15s;
   outline: 2px solid transparent;
 }
 
 .hm-cell.is-lit {
-  outline-color: #4f46e5;
+  outline-color: var(--chart-6);
 }
 
 .hm__readout {
   margin-top: 0.85rem;
   font-size: 0.85rem;
-  color: #374151;
+  color: var(--ink-2);
   min-height: 1.4rem;
 }
 
@@ -207,10 +216,10 @@ onBeforeUnmount(() => {
   margin-top: 0.5rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .hm__caption strong, .hm__readout strong {
-  color: #111827;
+  color: var(--ink);
 }
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {nextTick, onBeforeUnmount, onMounted, ref} from 'vue'
+import {nextTick, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 
@@ -19,11 +19,22 @@ import {ScrollTrigger} from 'gsap/ScrollTrigger'
 
 type Section = { el: HTMLElement; label: string }
 
+let sections: Section[] = []
+
+/** the rail shows each section's own label, which changes with the language —
+ *  so it is read back off the DOM rather than captured once at mount */
+const readLabels = () => {
+  items.value = sections.map(s => ({label: s.el.dataset.flowSection ?? ''}))
+}
+
 const items = ref<{ label: string }[]>([])
 const active = ref(0)
 
 let mm: gsap.MatchMedia | null = null
 let timer: ReturnType<typeof setTimeout> | null = null
+
+const {locale} = useI18n()
+watch(locale, () => nextTick(readLabels))
 
 onMounted(() => {
   gsap.registerPlugin(ScrollTrigger)
@@ -37,7 +48,8 @@ onMounted(() => {
         .filter(s => s.label)
 
     if (found.length < 2) return
-    items.value = found.map(s => ({label: s.label}))
+    sections = found
+    readLabels()
 
     // the rule and the list only exist once Vue has rendered them; without this
     // the selector below matches nothing and the fill never moves
@@ -133,10 +145,10 @@ onBeforeUnmount(() => {
   gap: 0.55rem;
   padding: 0.7rem 0.5rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgb(var(--c-surface) / 0.72);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(17, 24, 39, 0.06);
-  box-shadow: 0 14px 34px -30px rgba(17, 24, 39, 0.5);
+  border: 1px solid rgb(var(--c-ink) / 0.06);
+  box-shadow: 0 14px 34px -30px rgb(var(--c-ink) / 0.5);
 }
 
 @media (max-width: 1179px) {
@@ -149,7 +161,7 @@ onBeforeUnmount(() => {
   position: relative;
   width: 2px;
   border-radius: 999px;
-  background: #e9e6f5;
+  background: var(--accent-line-soft);
   flex: 0 0 2px;
 }
 
@@ -157,7 +169,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: linear-gradient(#8b5cf6, #f59e0b);
+  background: linear-gradient(var(--accent-solid), var(--warn-solid));
   transform-origin: top center;
 }
 
@@ -180,18 +192,18 @@ onBeforeUnmount(() => {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #cfd3db;
+  background: var(--border-strong);
   transform: scale(0.85);
   transition: transform 0.35s ease, background-color 0.35s ease;
   cursor: default;
 }
 
 .secp__item.is-done .secp__dot {
-  background: #b9aee2;
+  background: var(--accent-dim);
 }
 
 .secp__item.is-on .secp__dot {
-  background: #7c3aed;
+  background: var(--accent-link);
   transform: scale(1.45);
 }
 
@@ -203,9 +215,9 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #111827;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(17, 24, 39, 0.06);
+  color: var(--ink);
+  background: rgb(var(--c-surface) / 0.92);
+  border: 1px solid rgb(var(--c-ink) / 0.06);
   border-radius: 999px;
   padding: 0.2rem 0.6rem;
   opacity: 0;

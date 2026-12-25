@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, ref} from 'vue'
+import {nextTick, onBeforeUnmount, ref, watch} from 'vue'
 import {createTimeline, utils} from 'animejs'
 import {usePlayInView} from '~/composables/usePlayInView'
 
@@ -19,6 +19,19 @@ const root = ref<HTMLElement | null>(null)
 let tl: ReturnType<typeof createTimeline> | null = null
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const colorMode = useColorMode()
+
+// anime.js cannot tween `var(--…)`, and reads rgb() only with commas
+const token = (name: string) => themeColor(name).replace(/(\d) (?=\d)/g, '$1, ')
+const colours = () => ({
+  box: token('surface-sunken'),
+  line: token('border-strong'),
+  passBox: colorMode.value === 'dark' ? '#12382c' : '#dcfce7',
+  pass: '#16a34a',
+  stopBox: token('danger-fill'),
+  stop: token('danger-text')
+})
 
 const parts = () => {
   const el = root.value
@@ -56,18 +69,20 @@ const play = () => {
       .add(p.gates, {opacity: [0, 1], translateY: [16, 0], duration: 420, delay: (_: unknown, i: number) => i * 140, ease: 'out(3)'}, 0)
       .add(p.db, {opacity: [0, 1], translateY: [16, 0], duration: 420, ease: 'out(3)'}, 420)
 
+  const c = colours()
+
   // chip right edge starts at x=170; it reaches a gate's middle when it has moved (gate.x + 50 - 170)
   const pass = (gx: number) => ((gx + 50 - 170) / 540) * 2400
 
   tl = createTimeline({loop: true, loopDelay: 900, delay: 900})
   tl.set([p.read, p.rows, p.write, p.blocked], {opacity: 0, translateX: 0})
-  tl.set(p.gateBoxes, {fill: '#f9fafb', stroke: '#d1d5db'})
+  tl.set(p.gateBoxes, {fill: c.box, stroke: c.line})
 
   // a read: through every gate, into the database, rows back out
   tl.add(p.read, {opacity: [0, 1], duration: 250}, 0)
   tl.add(p.read, {translateX: [0, 540], duration: 2400, ease: 'inOut(1.4)'}, 250)
   p.gateBoxes.forEach((box, i) => {
-    tl!.add(box, {fill: ['#f9fafb', '#dcfce7', '#f9fafb'], stroke: ['#d1d5db', '#16a34a', '#d1d5db'], duration: 700}, 250 + pass(gates[i].x) - 200)
+    tl!.add(box, {fill: [c.box, c.passBox, c.box], stroke: [c.line, c.pass, c.line], duration: 700}, 250 + pass(gates[i].x) - 200)
   })
   tl.add(p.read, {opacity: 0, duration: 250}, 2650)
   tl.add(p.rows, {opacity: [0, 1], translateX: [540, 540], duration: 200}, 2750)
@@ -77,15 +92,18 @@ const play = () => {
   // a write: stopped cold at the first gate
   tl.add(p.write, {opacity: [0, 1], duration: 250}, 5400)
   tl.add(p.write, {translateX: [0, 60], duration: 700, ease: 'out(2)'}, 5650)
-  tl.add(p.gateBoxes[0], {fill: ['#f9fafb', '#fee2e2'], stroke: ['#d1d5db', '#dc2626'], duration: 250}, 6300)
+  tl.add(p.gateBoxes[0], {fill: [c.box, c.stopBox], stroke: [c.line, c.stop], duration: 250}, 6300)
   tl.add(p.write, {translateX: [60, 48, 60, 52, 60], duration: 450}, 6350)
   tl.add(p.blocked, {opacity: [0, 1], duration: 300}, 6400)
   tl.add(p.write, {opacity: 0, translateX: [60, 30], duration: 500}, 7300)
-  tl.add(p.gateBoxes[0], {fill: '#f9fafb', stroke: '#d1d5db', duration: 400}, 7600)
+  tl.add(p.gateBoxes[0], {fill: c.box, stroke: c.line, duration: 400}, 7600)
   tl.add(p.blocked, {opacity: 0, duration: 400}, 7900)
 }
 
 usePlayInView(root, play, prime)
+
+// the tweened colours are resolved values, so a theme change has to rebuild
+watch(() => colorMode.value, () => nextTick(() => { if (tl) play() }))
 
 onBeforeUnmount(() => tl?.revert())
 </script>
@@ -141,8 +159,8 @@ onBeforeUnmount(() => tl?.revert())
 
 <style scoped>
 .rg {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem 1.25rem 1rem;
 }
@@ -157,20 +175,20 @@ onBeforeUnmount(() => tl?.revert())
 .rg__title {
   font-size: 1rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
 }
 
 .rg__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .rg__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .rg__svg {
@@ -181,21 +199,21 @@ onBeforeUnmount(() => tl?.revert())
 }
 
 .rg-lane {
-  stroke: #e5e7eb;
+  stroke: var(--border);
   stroke-width: 2;
   stroke-dasharray: 4 6;
 }
 
 .rg-gate rect {
-  fill: #f9fafb;
-  stroke: #d1d5db;
+  fill: var(--surface-sunken);
+  stroke: var(--border-strong);
   stroke-width: 1.5;
 }
 
 .rg-gate__label {
   font-size: 12px;
   font-weight: 600;
-  fill: #374151;
+  fill: var(--ink-2);
 }
 
 .rg-db rect {
@@ -235,13 +253,13 @@ onBeforeUnmount(() => tl?.revert())
 .rg-blocked {
   font-size: 12px;
   font-weight: 600;
-  fill: #b91c1c;
+  fill: var(--danger-text);
 }
 
 .rg__caption {
   margin-top: 0.75rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 </style>

@@ -174,8 +174,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .gj {
-  background: #fff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem 1.25rem 1rem;
 }
@@ -190,20 +190,20 @@ onBeforeUnmount(() => {
 .gj__title {
   font-size: 1rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--ink);
 }
 
 .gj__replay {
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.78rem;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .gj__replay:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--border-soft);
+  color: var(--ink);
 }
 
 .gj__svg {
@@ -218,27 +218,30 @@ onBeforeUnmount(() => {
   stroke-dasharray: 6 5;
 }
 
-.gj-zone__box--creator { fill: #faf5ff; stroke: #d8b4fe; }
-.gj-zone__box--chain { fill: #f0fdfa; stroke: #99f6e4; }
+.gj-zone__box--creator { fill: var(--accent-fill-soft); stroke: var(--accent-dim); }
+.gj-zone__box--chain {
+  fill: color-mix(in srgb, var(--chart-5) 8%, var(--surface));
+  stroke: color-mix(in srgb, var(--chart-5) 45%, var(--surface));
+}
 
 .gj-zone__label {
   font-size: 12px;
   font-weight: 700;
-  fill: #6b7280;
+  fill: var(--ink-dim);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .gj-edge {
   fill: none;
-  stroke: #9ca3af;
+  stroke: var(--ink-faint);
   stroke-width: 2;
 }
 
 .gj-edge-label {
   font-size: 10px;
   font-weight: 600;
-  fill: #6b7280;
+  fill: var(--ink-dim);
   letter-spacing: 0.03em;
 }
 
@@ -260,7 +263,7 @@ onBeforeUnmount(() => {
 .gj-node__label {
   font-size: 13px;
   font-weight: 600;
-  fill: #374151;
+  fill: var(--ink-2);
 }
 
 .gj-hit {
@@ -273,7 +276,7 @@ onBeforeUnmount(() => {
 
 .gj-packet {
   fill: #2563eb;
-  stroke: #fff;
+  stroke: var(--surface);
   stroke-width: 2;
   opacity: 0;
 }
@@ -282,6 +285,6 @@ onBeforeUnmount(() => {
   margin-top: 0.75rem;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 </style>

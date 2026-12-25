@@ -108,6 +108,17 @@ const splitIntoWords = (el: HTMLElement): HTMLElement[] | null => {
     words.push(word)
   })
 
+  // Thai does not put spaces between words, so a Thai heading splits into one
+  // piece — and one unbreakable piece inside an overflow:hidden clip cannot wrap,
+  // which pushes a long heading off the side of the page. Below two pieces there
+  // is nothing to stagger anyway, so undo the split and let the caller fall back
+  // to revealing the element whole.
+  if (words.length < 2) {
+    el.textContent = text
+    el.removeAttribute('aria-label')
+    return null
+  }
+
   return words
 }
 
@@ -122,10 +133,18 @@ export default defineNuxtPlugin((nuxtApp) => {
       const mode = binding.arg ?? 'self'
 
       let targets: HTMLElement[] = [el]
+      // the split can decline (a language without word spaces), in which case
+      // this stops being a word reveal and becomes an ordinary one
+      let effective = mode
       if (mode === 'stagger') {
         targets = [...el.children] as HTMLElement[]
       } else if (mode === 'words') {
-        targets = splitIntoWords(el) ?? [el]
+        const words = splitIntoWords(el)
+        if (words) {
+          targets = words
+        } else {
+          effective = 'self'
+        }
       }
       if (!targets.length) return
 
@@ -134,8 +153,8 @@ export default defineNuxtPlugin((nuxtApp) => {
       // words ride up out of their mask, figures wipe open from the bottom,
       // everything else just rises into place
       const from =
-        mode === 'words' ? {yPercent: 130, autoAlpha: 1}
-        : mode === 'wipe' ? {clipPath: 'inset(0% 0% 100% 0%)', scale: 1.06, autoAlpha: 1}
+        effective === 'words' ? {yPercent: 130, autoAlpha: 1}
+        : effective === 'wipe' ? {clipPath: 'inset(0% 0% 100% 0%)', scale: 1.06, autoAlpha: 1}
         : {y: o.y, x: o.x, scale: o.scale, autoAlpha: 0}
 
       // hidden immediately, so nothing is briefly visible before its trigger

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import {onBeforeUnmount, onMounted, ref} from 'vue'
+import {computed,onBeforeUnmount, onMounted, ref} from 'vue'
 import gsap from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 
@@ -21,75 +21,95 @@ import {ScrollTrigger} from 'gsap/ScrollTrigger'
  * characters and the result could not be read, which defeats the point.
  */
 
-const stops = [
-  {
-    lane: 0, scene: 'ingest', tag: 'Ingestion',
-    title: 'Documents go in',
-    body: 'Handbooks, policies and contracts, read into plain text with their source kept alongside.'
+const {tm} = useI18n()
+
+/** product, model and service names are tags, and stay verbatim in both branches */
+const copy = tm({
+  en: {
+    lanes: [
+      {name: 'Ahead of time', hint: 'building the knowledge base'},
+      {name: 'When someone asks', hint: 'all of it while they wait'}
+    ],
+    stops: [
+      {title: 'Documents go in', body: 'Handbooks, policies and contracts, read into plain text with their source kept alongside.'},
+      {title: 'Cut into passages', body: 'Small enough to search, overlapping so nothing falls between two slices.'},
+      {title: 'LightRAG draws the connections', body: 'It pulls out who and what each passage mentions, and how they relate to each other.'},
+      {title: 'Text becomes points in space', body: 'bge-m3 places each passage so that things about the same subject land near each other.'},
+      {title: 'Stored in Qdrant', body: 'The points and the connections wait here until somebody asks something.'},
+      {title: 'Someone asks', body: 'A question typed into the chat. Everything after this happens while they wait.'},
+      {title: 'Credits are checked', body: 'Deducted first, so a request that cannot be paid for never reaches a model.'},
+      {title: 'The question is placed too', body: 'Same model as the documents, so it lands beside the passages that answer it.'},
+      {title: 'The nearest passages come back', body: 'Closest by meaning, plus whatever the connections say belongs with them.'},
+      {title: 'One request is assembled', body: 'Instructions, the passages that came back, and the question, in that order.'},
+      {title: 'A model answers', body: 'LiteLLM decides which one. The models kept in-house run on vLLM.'},
+      {title: 'The answer arrives', body: 'In the same window, with the passages it leaned on cited underneath.'}
+    ],
+    backToChat: 'Back to the chat',
+    caption: "Twelve stops, and only the last two are the model's. Most of what makes an answer trustworthy happened before the question was ever asked.",
+    retrieval: 'Retrieval',
+    ingestion: 'Ingestion',
+    prompt: 'Prompt'
   },
-  {
-    lane: 0, scene: 'chunk', tag: 'Ingestion',
-    title: 'Cut into passages',
-    body: 'Small enough to search, overlapping so nothing falls between two slices.'
-  },
-  {
-    lane: 0, scene: 'graph', tag: 'LightRAG',
-    title: 'LightRAG draws the connections',
-    body: 'It pulls out who and what each passage mentions, and how they relate to each other.'
-  },
-  {
-    lane: 0, scene: 'embed', tag: 'bge-m3',
-    title: 'Text becomes points in space',
-    body: 'bge-m3 places each passage so that things about the same subject land near each other.'
-  },
-  {
-    lane: 0, scene: 'store', tag: 'Qdrant',
-    title: 'Stored in Qdrant',
-    body: 'The points and the connections wait here until somebody asks something.'
-  },
-  {
-    lane: 1, scene: 'ask', tag: 'OpenWebUI',
-    title: 'Someone asks',
-    body: 'A question typed into the chat. Everything after this happens while they wait.'
-  },
-  {
-    lane: 1, scene: 'quota', tag: 'FastAPI',
-    title: 'Credits are checked',
-    body: 'Deducted first, so a request that cannot be paid for never reaches a model.'
-  },
-  {
-    lane: 1, scene: 'embedq', tag: 'bge-m3',
-    title: 'The question is placed too',
-    body: 'Same model as the documents, so it lands beside the passages that answer it.'
-  },
-  {
-    lane: 1, scene: 'retrieve', tag: 'Retrieval',
-    title: 'The nearest passages come back',
-    body: 'Closest by meaning, plus whatever the connections say belongs with them.'
-  },
-  {
-    lane: 1, scene: 'prompt', tag: 'Prompt',
-    title: 'One request is assembled',
-    body: 'Instructions, the passages that came back, and the question, in that order.'
-  },
-  {
-    lane: 1, scene: 'generate', tag: 'LiteLLM · vLLM',
-    title: 'A model answers',
-    body: 'LiteLLM decides which one. The models kept in-house run on vLLM.'
-  },
-  {
-    lane: 1, scene: 'reply', tag: 'Back to the chat',
-    title: 'The answer arrives',
-    body: 'In the same window, with the passages it leaned on cited underneath.'
+  th: {
+    lanes: [
+      {name: 'ทำไว้ล่วงหน้า', hint: 'สร้างคลังความรู้'},
+      {name: 'ตอนมีคนถาม', hint: 'ทั้งหมดนี้ระหว่างที่เขารอ'}
+    ],
+    stops: [
+      {title: 'เอกสารถูกป้อนเข้าไป', body: 'คู่มือ ระเบียบ และสัญญา ถูกอ่านเป็นข้อความล้วนโดยเก็บแหล่งที่มาไว้ข้างๆ'},
+      {title: 'ตัดเป็นย่อหน้า', body: 'เล็กพอจะค้นได้ และเหลื่อมกันไว้ จะได้ไม่มีอะไรตกร่องระหว่างสองชิ้น'},
+      {title: 'LightRAG ลากเส้นความเชื่อมโยง', body: 'มันดึงออกมาว่าย่อหน้าแต่ละอันพูดถึงใครและอะไร และสิ่งเหล่านั้นเกี่ยวข้องกันยังไง'},
+      {title: 'ข้อความกลายเป็นจุดในปริภูมิ', body: 'bge-m3 วางแต่ละย่อหน้าให้เรื่องที่เกี่ยวกับหัวข้อเดียวกันไปตกอยู่ใกล้กัน'},
+      {title: 'เก็บไว้ใน Qdrant', body: 'จุดและความเชื่อมโยงรออยู่ตรงนี้ จนกว่าจะมีใครถามอะไรขึ้นมา'},
+      {title: 'มีคนถาม', body: 'คำถามที่พิมพ์ลงในแชท ทุกอย่างหลังจากนี้เกิดขึ้นระหว่างที่เขารออยู่'},
+      {title: 'เครดิตถูกตรวจ', body: 'หักก่อน คำขอที่จ่ายไม่ไหวจึงไปไม่ถึงโมเดลเลย'},
+      {title: 'คำถามถูกวางลงด้วย', body: 'ใช้โมเดลเดียวกับตอนอ่านเอกสาร มันจึงไปตกข้างๆ ย่อหน้าที่ตอบมันได้'},
+      {title: 'ย่อหน้าที่ใกล้ที่สุดกลับมา', body: 'ใกล้ที่สุดโดยความหมาย บวกกับสิ่งที่ความเชื่อมโยงบอกว่าควรมาด้วยกัน'},
+      {title: 'ประกอบเป็นคำขอเดียว', body: 'คำสั่ง ย่อหน้าที่ค้นได้ แล้วก็คำถาม เรียงตามลำดับนั้น'},
+      {title: 'โมเดลตอบ', body: 'LiteLLM ตัดสินว่าตัวไหน ส่วนโมเดลที่เก็บไว้ในบ้านรันบน vLLM'},
+      {title: 'คำตอบมาถึง', body: 'ในหน้าต่างเดิม พร้อมอ้างอิงย่อหน้าที่มันพิงไว้ข้างใต้'}
+    ],
+    backToChat: 'กลับไปที่แชท',
+    caption: 'สิบสองจุด และมีแค่สองจุดสุดท้ายที่เป็นของโมเดล สิ่งที่ทำให้คำตอบน่าเชื่อถือส่วนใหญ่เกิดขึ้นไปแล้วก่อนที่จะมีใครถามคำถามด้วยซ้ำ',
+    retrieval: 'การค้นคืน',
+    ingestion: 'การนำเข้า',
+    prompt: 'Prompt'
   }
-]
+})
 
-const lanes = [
-  {name: 'Ahead of time', hint: 'building the knowledge base'},
-  {name: 'When someone asks', hint: 'all of it while they wait'}
-]
+/** structure and tags, shared by both languages */
+const SHAPE = [
+  {lane: 0, scene: 'ingest', tag: 'ingestion'},
+  {lane: 0, scene: 'chunk', tag: 'ingestion'},
+  {lane: 0, scene: 'graph', tag: 'LightRAG'},
+  {lane: 0, scene: 'embed', tag: 'bge-m3'},
+  {lane: 0, scene: 'store', tag: 'Qdrant'},
+  {lane: 1, scene: 'ask', tag: 'OpenWebUI'},
+  {lane: 1, scene: 'quota', tag: 'FastAPI'},
+  {lane: 1, scene: 'embedq', tag: 'bge-m3'},
+  {lane: 1, scene: 'retrieve', tag: 'retrieval'},
+  {lane: 1, scene: 'prompt', tag: 'prompt'},
+  {lane: 1, scene: 'generate', tag: 'LiteLLM · vLLM'},
+  {lane: 1, scene: 'reply', tag: 'backToChat'}
+] as const
 
-const laneCounts = [stops.filter(s => s.lane === 0).length, stops.filter(s => s.lane === 1).length]
+/** a tag that names a concept is translated; one that names a product is not */
+const TRANSLATED_TAGS = new Set(['ingestion', 'retrieval', 'prompt', 'backToChat'])
+
+const stops = computed(() => SHAPE.map((sh, i) => ({
+  lane: sh.lane,
+  scene: sh.scene,
+  tag: TRANSLATED_TAGS.has(sh.tag) ? copy.value[sh.tag as 'ingestion'] : sh.tag,
+  title: copy.value.stops[i].title,
+  body: copy.value.stops[i].body
+})))
+
+const lanes = computed(() => copy.value.lanes)
+
+const laneCounts = computed(() => [
+  stops.value.filter(s => s.lane === 0).length,
+  stops.value.filter(s => s.lane === 1).length
+])
 
 const active = ref(0)
 
@@ -237,7 +257,7 @@ onMounted(() => {
             scrub: 1
           }
         })
-        SCENES[stops[i].scene]?.(tl, q)
+        SCENES[stops.value[i].scene]?.(tl, q)
 
         const edges = q('.s-edge')
         if (edges.length) tl.to(edges, {strokeDashoffset: 0, stagger: 0.08, ease: 'none'}, 0.3)
@@ -465,17 +485,16 @@ onBeforeUnmount(() => {
     </div>
 
     <figcaption class="sfx__note">
-      <span>Twelve stops, and only the last two are the model's. Most of what makes an answer trustworthy
-        happened before the question was ever asked.</span>
+      <span>{{ copy.caption }}</span>
     </figcaption>
   </figure>
 </template>
 
 <style scoped>
 .sfx {
-  background: #fbfbfd;
-  border-top: 1px solid #eef0f3;
-  border-bottom: 1px solid #eef0f3;
+  background: var(--surface-sunken);
+  border-top: 1px solid var(--surface-well);
+  border-bottom: 1px solid var(--surface-well);
   padding: 2.5rem 0;
 }
 
@@ -498,7 +517,7 @@ onBeforeUnmount(() => {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #6b7280;
+  color: var(--ink-dim);
   font-weight: 600;
 }
 
@@ -506,27 +525,27 @@ onBeforeUnmount(() => {
   font-weight: 400;
   letter-spacing: 0.02em;
   text-transform: none;
-  color: #9ca3af;
+  color: var(--ink-faint);
   margin-left: 0.4rem;
 }
 
 .sfx__dot {
   height: 4px;
   border-radius: 999px;
-  background: #ede9fe;
+  background: var(--accent-fill);
   transition: background-color 0.35s ease;
 }
 
 .sfx__dot.is-on {
-  background: #7c3aed;
+  background: var(--accent-link);
 }
 
 .sfx__dot.is-live {
-  background: #fef3c7;
+  background: var(--warn-fill);
 }
 
 .sfx__dot.is-live.is-on {
-  background: #f59e0b;
+  background: var(--warn-solid);
 }
 
 .sfx__lead,
@@ -544,30 +563,30 @@ onBeforeUnmount(() => {
 }
 
 .sfx__stop {
-  border: 1px solid #eef0f3;
-  border-top: 3px solid #7c3aed;
+  border: 1px solid var(--surface-well);
+  border-top: 3px solid var(--accent-link);
   border-radius: 0.9rem;
   padding: 1.25rem 1.4rem 1.5rem;
-  background: #fff;
+  background: var(--surface);
 }
 
 .sfx__stop.is-live {
-  border-top-color: #f59e0b;
+  border-top-color: var(--warn-solid);
 }
 
 /* ---- the scene ---------------------------------------------------------- */
 
 .sfx__scene {
-  background: #f7f5ff;
+  background: var(--accent-fill-soft);
   border-radius: 0.7rem;
   padding: 0.75rem;
   margin-bottom: 1rem;
-  color: #7c3aed;
+  color: var(--accent-link);
 }
 
 .sfx__stop.is-live .sfx__scene {
-  background: #fffaef;
-  color: #d97706;
+  background: var(--warn-fill-soft);
+  color: var(--warn-icon);
 }
 
 .sfx__scene svg {
@@ -582,7 +601,7 @@ onBeforeUnmount(() => {
 }
 
 .sc-fill {
-  fill: #fff;
+  fill: var(--on-solid);
   stroke: currentColor;
   stroke-width: 2;
 }
@@ -628,7 +647,7 @@ onBeforeUnmount(() => {
 }
 
 .sc-accent {
-  fill: #f59e0b;
+  fill: var(--warn-solid);
 }
 
 /* scaling an SVG shape needs its own box as the origin, not the viewport's */
@@ -674,7 +693,7 @@ onBeforeUnmount(() => {
 .sfx__num {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #d1d5db;
+  color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
 }
 
@@ -682,13 +701,13 @@ onBeforeUnmount(() => {
   font-size: 0.7rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 .sfx__title {
   font-size: 1.15rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--ink);
   line-height: 1.3;
   margin: 0 0 0.35rem;
 }
@@ -697,7 +716,7 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 0.88rem;
   line-height: 1.6;
-  color: #4b5563;
+  color: var(--ink-muted);
 }
 
 .sfx__note {
@@ -707,7 +726,7 @@ onBeforeUnmount(() => {
   padding: 0 1.5rem;
   font-size: 0.82rem;
   line-height: 1.6;
-  color: #9ca3af;
+  color: var(--ink-faint);
 }
 
 /* ---- the horizontal form ------------------------------------------------ */
@@ -765,7 +784,7 @@ onBeforeUnmount(() => {
   flex: 0 0 clamp(19rem, 26vw, 23rem);
   width: clamp(19rem, 26vw, 23rem);
   padding: 1.4rem 1.5rem 1.7rem;
-  box-shadow: 0 18px 40px -30px rgba(17, 24, 39, 0.45);
+  box-shadow: 0 18px 40px -30px rgb(var(--c-ink) / 0.45);
   transform-style: preserve-3d;
   will-change: transform;
 }
