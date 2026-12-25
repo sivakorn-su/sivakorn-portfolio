@@ -1,9 +1,27 @@
 <script lang="ts" setup>
+/** plain one-liners for the cards that open a project page, by project id */
+const {tm} = useI18n()
+const plain = tm<Record<number, string>>({
+  en: {
+    7: 'Ask in everyday language, and get answers from the company\'s own documents',
+    8: 'Turns a photo of Thai handwriting into text you can edit',
+    9: 'An AI research assistant that shows who said what, and when',
+    10: 'Finds possible traffic violations in dashcam clips for a person to check',
+    1: 'Turns a meeting recording into a record of who said what'
+  },
+  th: {
+    7: 'ถามด้วยภาษาพูด แล้วได้คำตอบจากเอกสารของบริษัทเอง',
+    8: 'เปลี่ยนรูปลายมือไทยเป็นข้อความที่แก้ไขต่อได้',
+    9: 'ผู้ช่วยค้นคว้าการลงทุนที่บอกได้ว่าใครพูดอะไร เมื่อไร',
+    10: 'หาจุดที่อาจทำผิดกฎจราจรจากกล้องหน้ารถ ให้คนตรวจ',
+    1: 'เปลี่ยนไฟล์อัดประชุมเป็นบันทึกว่าใครพูดอะไร'
+  }
+})
+
 const projectList = ref([
   {
     'id': 7,
     'label': 'AI Chatbot Platform',
-    'description': 'RAG chatbot on Qdrant and vLLM, behind a LiteLLM gateway',
     // no screenshot yet — the card falls back to a placeholder panel until one
     // is dropped in at this path
     'image': '/project/ai-chatbot-platform.png',
@@ -12,28 +30,24 @@ const projectList = ref([
   {
     'id': 8,
     'label': 'Thai Handwriting OCR',
-    'description': 'A LoRA on Typhoon OCR 7B that reads handwritten Thai',
     'image': '/project/thai-handwriting-ocr.png',
     'link': '/my-projects/thai-handwriting-ocr',
   },
   {
     'id': 9,
     'label': 'Research Knowledge Graph + MCP',
-    'description': 'Neo4j graph of LLM-extracted claims, served to assistants over a read-only MCP server',
     'image': '/project/research-knowledge-graph.png',
     'link': '/my-projects/research-knowledge-graph',
   },
   {
     'id': 10,
     'label': 'RoadWatch',
-    'description': 'YOLO11 and ByteTrack find traffic violations in dashcam clips for human review',
     'image': '/project/roadwatch.png',
     'link': '/my-projects/roadwatch',
   },
   {
     'id': 1,
     'label': 'Meeting Transcription',
-    'description': 'Diarization that survives people talking over each other',
     'image': '/icons/meeting-interview-svgrepo-com.svg',
     'link': '/my-projects/meeting-transcription',
   },
@@ -81,7 +95,7 @@ const projectList = ref([
       <ProjectCard
           v-for="(item, index) in projectList"
           :key="item.id"
-          :item="item"
+          :item="{ ...item, description: plain[item.id] ?? item.description }"
       />
     </div>
   </div>

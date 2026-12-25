@@ -50,7 +50,7 @@ onBeforeUnmount(() => tl?.revert())
 <template>
   <figure ref="root" class="xb">
     <div class="xb__bar">
-      <h3 class="xb__title">Same 40 posts, same spec, same validator</h3>
+      <h3 class="xb__title">Three models on the same 40 posts</h3>
       <button class="xb__replay" type="button" @click="play">↻ Replay</button>
     </div>
 
@@ -80,9 +80,11 @@ onBeforeUnmount(() => tl?.revert())
     </div>
 
     <figcaption class="xb__caption">
-      The cheaper model found more items, but most were relayed news stated as fact. A follow-up round on the
-      chosen model compared reasoning effort: medium missed real claims, extra-high cost more tokens, and high
-      was kept.
+      The cheaper model found more items than the first default, but most were relayed news stated as fact. Both of
+      those runs came before the spec required every claim to be attributed, so their dark bars show what they did
+      without being asked, not a fair score against the last one. A follow-up round on the chosen model compared reasoning effort: medium missed real
+      claims, and extra-high found about 20% more than high for about 40% more time. High was kept for the months
+      already done, and extra-high was used for the rest.
     </figcaption>
   </figure>
 </template>
@@ -97,6 +99,7 @@ onBeforeUnmount(() => tl?.revert())
 
 .xb__bar {
   display: flex;
+  gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 0.5rem;
@@ -109,6 +112,8 @@ onBeforeUnmount(() => tl?.revert())
 }
 
 .xb__replay {
+  flex: none;
+  white-space: nowrap;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   padding: 0.3rem 0.8rem;

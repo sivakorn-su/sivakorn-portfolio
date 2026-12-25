@@ -69,7 +69,7 @@ const copy = tm({
       {
         tag: 'Round two', branch: 'phase 2 · the one that shipped',
         title: 'Bigger pictures, a fairer mix, and longer at it',
-        idea: 'Three changes at once, each with a reason: read the page at a higher resolution, stop letting one over-represented kind of sample dominate the mix, and train three times as long.',
+        idea: 'Three changes, each with a reason: train on pages at a higher resolution, stop letting one over-represented kind of sample dominate the mix, and train three times as long. The longer run was also tried without the rebalanced mix; the comparison is in the experiments further up.',
         setup: [{k: 'images at', v: '1024px'}, {k: 'training steps', v: '300'}, {k: 'one slice cut to', v: '25%'}, {k: 'adapter rank', v: '16'}],
         compared: 'Against the previous branch, not against nothing',
         scope: 'All 559 held-back samples',
@@ -86,7 +86,7 @@ const copy = tm({
     bridgeLead: 'So: a guess about why.',
     bridge: 'The pictures were too small to read the fine marks above and below the line, one kind of sample was crowding out the rest, and a hundred steps is not very long. Change all three and measure again.',
     liveTitle: 'And then it goes live',
-    live: 'The winning branch is promoted to the default one, so anyone downloading the adapter gets that version. Only the trained part is published, about 190 MB, because the base model is someone else\'s and is already on the Hub. The known weakness goes in the description at the same time: the practice set and the test set share some of the same sentences, so the score is a comparison between attempts rather than a promise about handwriting nobody has seen. Later experiments live on their own branches and are deliberately left out of the headline.'
+    live: 'The winning branch is promoted to the default one, so anyone downloading the adapter gets that version. Only the trained part is published, about 190 MB, because the base model is someone else\'s and is already on the Hub. The known weakness goes in the description at the same time: the practice set and the test set share some of the same sentences, so the score is a comparison between attempts rather than a promise about handwriting nobody has seen. Later experiments live on their own branches and are deliberately left out of the headline; they are listed with the other experiments further up.'
   },
   th: {
     ingredientsLead: 'อย่างแรก ของที่ต้องมีสี่อย่าง',
@@ -118,7 +118,7 @@ const copy = tm({
       {
         tag: 'รอบที่สอง', branch: 'phase 2 · ตัวที่ได้ปล่อยจริง',
         title: 'รูปใหญ่ขึ้น สัดส่วนข้อมูลยุติธรรมขึ้น และเทรนนานขึ้น',
-        idea: 'เปลี่ยนสามอย่างพร้อมกัน แต่ละอย่างมีเหตุผล: อ่านหน้ากระดาษที่ความละเอียดสูงขึ้น เลิกปล่อยให้ตัวอย่างกลุ่มเดียวครองสัดส่วนทั้งหมด และเทรนนานขึ้นสามเท่า',
+        idea: 'เปลี่ยนสามอย่าง แต่ละอย่างมีเหตุผล: เทรนด้วยหน้ากระดาษที่ความละเอียดสูงขึ้น เลิกปล่อยให้ตัวอย่างกลุ่มเดียวครองสัดส่วนทั้งหมด และเทรนนานขึ้นสามเท่า ส่วนการเทรนนานขึ้นโดยไม่ปรับสัดส่วนก็ลองแยกไว้ด้วย ผลเทียบอยู่ในการทดลองข้างบน',
         setup: [{k: 'ขนาดรูป', v: '1024px'}, {k: 'training steps', v: '300'}, {k: 'ตัดกลุ่มหนึ่งเหลือ', v: '25%'}, {k: 'adapter rank', v: '16'}],
         compared: 'เทียบกับ branch ก่อนหน้า ไม่ใช่เทียบกับไม่มีอะไรเลย',
         scope: 'ครบทั้ง 559 ตัวอย่างที่เก็บไว้สอบ',
@@ -135,7 +135,7 @@ const copy = tm({
     bridgeLead: 'แล้วก็ตั้งสมมติฐานว่าทำไม',
     bridge: 'รูปเล็กเกินกว่าจะอ่านวรรณยุกต์และสระที่อยู่บนล่างบรรทัด ตัวอย่างกลุ่มหนึ่งเบียดกลุ่มอื่นจนหมด และร้อย step ก็ไม่ได้นานอะไร เปลี่ยนทั้งสามอย่างแล้ววัดใหม่',
     liveTitle: 'แล้วถึงได้ปล่อยจริง',
-    live: 'branch ที่ชนะถูกเลื่อนขึ้นเป็น branch หลัก ใครโหลด adapter ไปก็จะได้เวอร์ชันนั้น ปล่อยเฉพาะส่วนที่เทรน ประมาณ 190 MB เพราะ base model เป็นของคนอื่นและอยู่บน Hub อยู่แล้ว จุดอ่อนที่รู้อยู่ถูกเขียนลงคำอธิบายไปพร้อมกัน: ชุดฝึกกับชุดสอบมีประโยคซ้ำกันบางส่วน คะแนนจึงเป็นการเทียบระหว่างความพยายามสองรอบ ไม่ใช่คำสัญญาเรื่องลายมือที่ไม่เคยเห็น ส่วนการทดลองรอบหลังอยู่บน branch ของตัวเองและตั้งใจไม่เอามาขึ้นพาดหัว'
+    live: 'branch ที่ชนะถูกเลื่อนขึ้นเป็น branch หลัก ใครโหลด adapter ไปก็จะได้เวอร์ชันนั้น ปล่อยเฉพาะส่วนที่เทรน ประมาณ 190 MB เพราะ base model เป็นของคนอื่นและอยู่บน Hub อยู่แล้ว จุดอ่อนที่รู้อยู่ถูกเขียนลงคำอธิบายไปพร้อมกัน: ชุดฝึกกับชุดสอบมีประโยคซ้ำกันบางส่วน คะแนนจึงเป็นการเทียบระหว่างความพยายามสองรอบ ไม่ใช่คำสัญญาเรื่องลายมือที่ไม่เคยเห็น ส่วนการทดลองรอบหลังอยู่บน branch ของตัวเองและตั้งใจไม่เอามาขึ้นพาดหัว ดูได้ในการทดลองข้างบน'
   }
 })
 

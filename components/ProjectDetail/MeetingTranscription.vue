@@ -7,11 +7,16 @@ import OverlapBranch from '~/components/ProjectDetail/OverlapBranch.vue'
 import ModelStack from '~/components/ProjectDetail/ModelStack.vue'
 import TranscriptLine from '~/components/ProjectDetail/TranscriptLine.vue'
 import EngineeringCalls from '~/components/ProjectDetail/EngineeringCalls.vue'
+import ProjectStory from '~/components/ProjectDetail/ProjectStory.vue'
+import NextSteps from '~/components/ProjectDetail/NextSteps.vue'
+import type {ProjectStory as Story} from '~/types/projectStory'
 
 /**
  * Written from the Space's own source rather than from memory: README.md,
- * config.py and models.py in sivakorn-su/project-voice-diarzation. The GitHub
- * mirror is not publicly readable, so nothing here comes from it.
+ * config.py and models.py in sivakorn-su/project-voice-diarzation. One thing in
+ * the story comes from that repository's history instead: the overlap route that
+ * never ran until June 2026. The Space is private and paused, so the page names
+ * it without linking to it.
  */
 
 const {tm} = useI18n()
@@ -19,13 +24,11 @@ const {tm} = useI18n()
 const copy = tm({
   en: {
     sections: {
-      system: 'The system', pipeline: 'From recording to transcript', overlap: 'Talking over each other',
-      running: 'What is running', output: 'What comes back', calls: 'The calls I made', built: 'What I built'
+      pipeline: 'From recording to transcript', overlap: 'Talking over each other',
+      running: 'What is running', output: 'What comes back', calls: 'The calls I made'
     },
-    stack: 'FastAPI · pyannote · faster-whisper · Asteroid · WeSpeaker · DeepSeek-V3 · Docker',
     heroTitle: 'Meeting Transcription & Speaker Diarization',
-    heroLead: 'A meeting recording goes in; a transcript comes back with every line attributed to a speaker, timed, scored for confidence, and readable in Thai. The work is not the transcription — a model does that. The work is everything around it: deciding who was speaking, handling the moments when that question has two answers at once, and keeping the timing honest while the text is cleaned up.',
-    heroNote: 'Runs as a FastAPI service in a Docker container on Hugging Face Spaces, with a browser UI, a health endpoint, and generated API docs. Nineteen languages, auto-detection included.',
+    heroLead: 'Upload a meeting recording and get back a written record of who said what, and when. It is made for Thai meetings, including the moments when people talk over each other.',
     pipelineTitle: 'From recording to transcript',
     pipelineLead: 'Six stops, in order. Only one of them is the transcription step — the rest are what make its output usable.',
     pipelineHint: 'Scroll, and follow the recording',
@@ -45,31 +48,15 @@ const copy = tm({
     outputLead: 'Every line carries enough context to be checked rather than trusted, and the run reports on itself.',
     callsTitle: 'The work is not the model',
     callsLead: 'Nothing here was trained. Every model in this system was already finished and published by someone else, and downloading them is the easy part — a few lines each. The work is what you do with what they hand back, and in each of these four the first instinct is the wrong one.',
-    builtTitle: 'What I built',
-    builtA: 'The pipeline',
-    builtAItems: [
-      'Built the whole six-stage path as an asynchronous FastAPI service, from upload through to export.',
-      'Split the timeline on overlap detection and gave each kind of segment its own route, with source separation and voice matching on the harder one.',
-      'Put Thai correction after stitching rather than before, so cleaning the text cannot disturb the timings it is attached to.'
-    ],
-    builtB: 'Making it run anywhere',
-    builtBItems: [
-      'Gave the transcriber a fallback chain, so a machine that cannot hold large-v3 still serves rather than failing to start.',
-      'Made the backend swappable between a local Whisper and a hosted one, with the local default chosen so nobody spends money by accident.',
-      'Containerised it for a read-only Space filesystem: caches redirected, thread counts pinned, and an upload ceiling that is configurable rather than assumed.'
-    ],
-    liveOn: 'Live on Hugging Face Spaces as',
-    licence: 'Apache-2.0.'
+    hosted: 'Packaged as a Docker container for Hugging Face Spaces, under Apache-2.0. The hosted copy is private and switched off at the moment.'
   },
   th: {
     sections: {
-      system: 'ตัวระบบ', pipeline: 'จากไฟล์เสียงสู่ transcript', overlap: 'เวลาพูดทับกัน',
-      running: 'อะไรรันอยู่บ้าง', output: 'ได้อะไรกลับมา', calls: 'การตัดสินใจที่ผมทำ', built: 'ผมทำอะไรบ้าง'
+      pipeline: 'จากไฟล์เสียงสู่ transcript', overlap: 'เวลาพูดทับกัน',
+      running: 'อะไรรันอยู่บ้าง', output: 'ได้อะไรกลับมา', calls: 'การตัดสินใจที่ผมทำ'
     },
-    stack: 'FastAPI · pyannote · faster-whisper · Asteroid · WeSpeaker · DeepSeek-V3 · Docker',
     heroTitle: 'ถอดเสียงประชุมและแยกผู้พูด',
-    heroLead: 'โยนไฟล์อัดประชุมเข้าไป ได้ transcript กลับมาโดยทุกบรรทัดระบุว่าใครพูด มีเวลากำกับ มีคะแนนความชัด และอ่านภาษาไทยรู้เรื่อง งานจริงไม่ใช่การถอดเสียง — โมเดลทำให้อยู่แล้ว งานจริงคือทุกอย่างที่อยู่รอบมัน: ตัดสินว่าใครกำลังพูด รับมือกับจังหวะที่คำถามนั้นมีสองคำตอบพร้อมกัน และรักษาเวลาให้ตรงระหว่างที่เก็บกวาดข้อความ',
-    heroNote: 'รันเป็น FastAPI service ใน Docker container บน Hugging Face Spaces มีหน้าเว็บ มี health endpoint และ API docs ที่สร้างอัตโนมัติ รองรับสิบเก้าภาษา รวมการตรวจภาษาอัตโนมัติ',
+    heroLead: 'อัปโหลดไฟล์อัดประชุม แล้วได้บันทึกว่าใครพูดอะไร ตอนไหน ทำมาเพื่อประชุมภาษาไทย รวมถึงช่วงที่คนพูดแทรกกัน',
     pipelineTitle: 'จากไฟล์อัดสู่ transcript',
     pipelineLead: 'หกจุด เรียงตามลำดับ มีแค่จุดเดียวที่เป็นการถอดเสียง ที่เหลือคือสิ่งที่ทำให้ผลของมันใช้งานได้จริง',
     pipelineHint: 'เลื่อนลง แล้วตามไฟล์เสียงไป',
@@ -89,21 +76,136 @@ const copy = tm({
     outputLead: 'ทุกบรรทัดพกบริบทมากพอที่จะถูกตรวจสอบ ไม่ใช่แค่ให้เชื่อ และตัวรันก็รายงานตัวเอง',
     callsTitle: 'งานจริงไม่ใช่ตัวโมเดล',
     callsLead: 'ในนี้ไม่มีอะไรถูกเทรนเลย ทุกโมเดลในระบบนี้คนอื่นทำเสร็จและเผยแพร่ไว้แล้ว การโหลดมาใช้เป็นส่วนที่ง่ายที่สุด — อย่างละไม่กี่บรรทัด งานจริงคือสิ่งที่คุณทำกับสิ่งที่มันคืนกลับมา และทั้งสี่ข้อนี้สัญชาตญาณแรกผิดทุกข้อ',
-    builtTitle: 'ผมทำอะไรบ้าง',
-    builtA: 'ตัว pipeline',
-    builtAItems: [
-      'สร้างเส้นทางหกขั้นทั้งหมดเป็น FastAPI service แบบ asynchronous ตั้งแต่อัปโหลดจนถึง export',
-      'ผ่าเส้นเวลาด้วยการตรวจเสียงซ้อน แล้วให้ segment แต่ละแบบมีเส้นทางของตัวเอง โดยฝั่งที่ยากกว่ามีการแยกเสียงและจับคู่เสียงกับเจ้าของ',
-      'วางการแก้ภาษาไทยไว้หลังการเย็บเส้นเวลาแทนที่จะไว้ก่อน การเก็บกวาดข้อความจึงรบกวนเวลาที่ผูกอยู่กับมันไม่ได้'
+    hosted: 'แพ็กเป็น Docker container สำหรับ Hugging Face Spaces สัญญาอนุญาต Apache-2.0 ตอนนี้ตัวที่โฮสต์ไว้เป็นแบบส่วนตัวและปิดอยู่'
+  }
+})
+
+const story = tm<Story>({
+  en: {
+    analogy: 'It is a patient secretary with a recorder. They write down who said what, and when two people spoke at once, they play it again and listen to one voice at a time.',
+    problem: 'Typing up a meeting by hand is slow. Ordinary speech-to-text gives you one long block with no names, and it stumbles when two people speak at once.',
+    does: 'It works out who is speaking and when, turns speech into text, separates voices that overlap, and corrects Thai spelling at the end.',
+    now: 'The whole path works, from upload to download. Its accuracy has not been measured yet, so there is no score to show, and the hosted copy is switched off at the moment.',
+    facts: [
+      {value: '6', label: 'steps from recording to transcript'},
+      {value: '18', label: 'languages, plus automatic detection'},
+      {value: '4', label: 'download formats, including two for subtitles'},
+      {value: '1 GB', label: 'largest file it accepts by default'}
     ],
-    builtB: 'ทำให้รันที่ไหนก็ได้',
-    builtBItems: [
-      'ให้ตัวถอดเสียงมีบันไดสำรอง เครื่องที่ใส่ large-v3 ไม่ไหวก็ยังเสิร์ฟได้แทนที่จะสตาร์ทไม่ขึ้น',
-      'ทำให้สลับ backend ระหว่าง Whisper ที่รันเองกับตัวที่ hosted ได้ และเลือกให้รันเองเป็นค่าเริ่มต้น จะได้ไม่มีใครเผลอเสียเงิน',
-      'ทำ container ให้อยู่กับ filesystem ของ Space ที่เขียนไม่ได้: เปลี่ยนทาง cache, pin จำนวน thread และทำเพดานอัปโหลดให้ตั้งค่าได้แทนที่จะสมมติเอา'
+    done: [
+      {did: 'Built the whole path from upload to download as one service.', got: 'One upload gives a transcript where every line has a speaker label, a time, and a score for how clear the sound was.', tech: 'FastAPI · Docker'},
+      {did: 'Gave the moments when people talk over each other their own route.', got: 'The two voices are pulled apart first, so each person gets their own line instead of one garbled line.', tech: 'pyannote · Asteroid ConvTasNet · WeSpeaker'},
+      {did: 'Corrected the Thai spelling last, after the times were settled.', got: 'Subtitles stay in step with the voices.', tech: 'PyThaiNLP · DeepSeek-V3'},
+      {did: 'Gave it smaller speech models to fall back on.', got: 'A computer that cannot hold the biggest one still works, instead of refusing to start.', tech: 'faster-whisper'}
     ],
-    liveOn: 'ใช้งานจริงบน Hugging Face Spaces ที่',
-    licence: 'สัญญาอนุญาต Apache-2.0'
+    trials: [
+      {
+        kind: 'measured', verdict: 'used', chip: 'No, now fixed',
+        title: 'Did the route for overlapping voices work at first?',
+        tried: 'Gave the moments when voices overlap a route of their own.',
+        result: 'It never ran. Its model loaded, but the code that needed it was still looking at an empty value, so every overlap was treated as normal speech.',
+        so: 'Fixed in June 2026. Overlapping speech now takes its own route.',
+        basisLabel: 'How I know:',
+        basis: 'the change to the code that fixed it. It is not a score, and how much the transcripts improved has not been measured.'
+      },
+      {
+        kind: 'choice',
+        title: 'Should an AI polish the Thai?',
+        obvious: 'Hand over the sentence and ask for a better one.',
+        trouble: 'It may rewrite, translate or explain. Then it is no longer a record of what was said.',
+        instead: 'Gave it several versions of the same moment, asked it to pick the clearest, and allowed it to fix spelling only.'
+      },
+      {
+        kind: 'choice',
+        title: 'What about very short sounds?',
+        obvious: 'Delete them as noise.',
+        trouble: 'Nobody would know that something was removed, or why.',
+        instead: 'Kept everything and marked it with a reason, so the reader decides.'
+      }
+    ],
+    takeaway: 'The speech model is the easy part. What makes the result usable is knowing who spoke, handling interruptions, and checking that each step really runs.',
+    deeper: {
+      lead: 'This half follows a recording through all six steps, lists every model involved, and explains four decisions where the first instinct was wrong.',
+      builtWith: 'FastAPI · pyannote · faster-whisper · Asteroid · WeSpeaker · DeepSeek-V3 · Docker',
+      terms: [
+        {term: 'Diarization', plain: 'Working out who is speaking, and when.'},
+        {term: 'Overlap', plain: 'A moment when two people speak at the same time.'},
+        {term: 'Whisper', plain: 'A ready-made AI model that turns speech into text.'},
+        {term: 'Segment', plain: 'A short stretch of the recording with a start and an end.'},
+        {term: 'Confidence score', plain: 'Here, how clear the sound was. It does not say whether the words are right.'},
+        {term: 'LLM', plain: 'An AI that works with text, used here only to correct spelling.'}
+      ]
+    },
+    nextLead: 'The first one matters most, because everything after it depends on having a score.',
+    next: [
+      {title: 'Measure it on real Thai meetings', why: 'nobody knows yet how many words, or how many speaker labels, it gets wrong.'},
+      {title: 'Compare the results with and without the overlap route', why: 'the route now runs, but how much it helps has not been measured.'},
+      {title: 'Check the clarity score against real mistakes', why: 'it only says how easy the sound was to hear. It would be far more useful if a low score really pointed at wrong words.'},
+      {title: 'Open a demo that anyone can try', why: 'the hosted copy is switched off, so a visitor has to take this page\'s word for it.'}
+    ]
+  },
+  th: {
+    analogy: 'เหมือนเลขาที่ใจเย็นและมีเครื่องอัด จดว่าใครพูดอะไร พอถึงช่วงที่สองคนพูดพร้อมกัน ก็ย้อนฟังใหม่ทีละเสียง',
+    problem: 'นั่งพิมพ์บันทึกประชุมเองช้ามาก ส่วนโปรแกรมถอดเสียงทั่วไปให้ข้อความก้อนเดียวยาวๆ ไม่มีชื่อคนพูด และรวนทันทีที่สองคนพูดพร้อมกัน',
+    does: 'หาว่าใครพูดตอนไหน แปลงเสียงเป็นข้อความ แยกเสียงที่ทับกันออกจากกัน แล้วแก้คำสะกดภาษาไทยเป็นขั้นสุดท้าย',
+    now: 'ใช้งานได้ครบตั้งแต่อัปโหลดจนถึงดาวน์โหลด แต่ยังไม่ได้วัดความแม่น จึงยังไม่มีคะแนนให้โชว์ และตัวที่โฮสต์ไว้ปิดอยู่ตอนนี้',
+    facts: [
+      {value: '6', label: 'ขั้นตอน จากไฟล์เสียงถึงบันทึกประชุม'},
+      {value: '18', label: 'ภาษา และตรวจภาษาให้อัตโนมัติ'},
+      {value: '4', label: 'รูปแบบไฟล์ให้ดาวน์โหลด สองแบบเป็น subtitle'},
+      {value: '1 GB', label: 'ขนาดไฟล์สูงสุดที่รับเป็นค่าเริ่มต้น'}
+    ],
+    done: [
+      {did: 'สร้างเส้นทางทั้งหมดตั้งแต่อัปโหลดถึงดาวน์โหลดเป็นบริการเดียว', got: 'อัปโหลดครั้งเดียวได้บันทึกที่ทุกบรรทัดมีป้ายคนพูด เวลา และคะแนนว่าเสียงชัดแค่ไหน', tech: 'FastAPI · Docker'},
+      {did: 'ให้ช่วงที่คนพูดแทรกกันมีเส้นทางของตัวเอง', got: 'แยกสองเสียงออกจากกันก่อน แต่ละคนจึงได้บรรทัดของตัวเอง ไม่ใช่บรรทัดเดียวที่มั่วๆ', tech: 'pyannote · Asteroid ConvTasNet · WeSpeaker'},
+      {did: 'แก้คำสะกดไทยเป็นขั้นสุดท้าย หลังเวลาทุกบรรทัดนิ่งแล้ว', got: 'subtitle ยังตรงกับเสียงพูด', tech: 'PyThaiNLP · DeepSeek-V3'},
+      {did: 'เตรียมโมเดลถอดเสียงตัวเล็กกว่าไว้สำรอง', got: 'เครื่องที่รับตัวใหญ่สุดไม่ไหวก็ยังทำงานได้ ไม่ใช่เปิดไม่ขึ้น', tech: 'faster-whisper'}
+    ],
+    trials: [
+      {
+        kind: 'measured', verdict: 'used', chip: 'ไม่ แต่แก้แล้ว',
+        title: 'เส้นทางแยกเสียงซ้อน ใช้ได้ตั้งแต่แรกไหม?',
+        tried: 'ให้ช่วงที่เสียงซ้อนกันมีเส้นทางของตัวเอง',
+        result: 'มันไม่เคยทำงานเลย ตัวโมเดลโหลดขึ้นมาแล้ว แต่โค้ดที่ต้องใช้ยังมองเห็นเป็นค่าว่าง ทุกช่วงที่เสียงซ้อนจึงถูกทำเหมือนเสียงพูดปกติ',
+        so: 'แก้แล้วเมื่อมิถุนายน 2569 ตอนนี้ช่วงเสียงซ้อนไปตามเส้นทางของมันจริง',
+        basisLabel: 'รู้ได้จาก',
+        basis: 'โค้ดที่แก้บั๊กนี้ ไม่ใช่คะแนน และยังไม่ได้วัดว่าบันทึกประชุมดีขึ้นแค่ไหน'
+      },
+      {
+        kind: 'choice',
+        title: 'ให้ AI ช่วยเกลาภาษาไทยดีไหม?',
+        obvious: 'ส่งประโยคไป แล้วขอให้เขียนให้ดีขึ้น',
+        trouble: 'มันอาจเขียนใหม่ แปล หรืออธิบายเพิ่ม แล้วก็ไม่ใช่บันทึกของสิ่งที่พูดจริงอีกต่อไป',
+        instead: 'ส่งคำอ่านหลายแบบของช่วงเดียวกันไป ให้เลือกแบบที่ชัดที่สุด และแก้ได้แค่คำสะกด'
+      },
+      {
+        kind: 'choice',
+        title: 'เสียงสั้นๆ แวบเดียว ทำยังไงดี?',
+        obvious: 'ลบทิ้งเพราะเป็นเสียงรบกวน',
+        trouble: 'จะไม่มีใครรู้เลยว่ามีอะไรถูกลบ หรือลบเพราะอะไร',
+        instead: 'เก็บไว้ทั้งหมดแล้วติดป้ายพร้อมเหตุผล ให้คนอ่านเป็นคนตัดสินใจ'
+      }
+    ],
+    takeaway: 'ตัวถอดเสียงคือส่วนที่ง่าย สิ่งที่ทำให้ใช้งานได้จริงคือรู้ว่าใครพูด รับมือกับการพูดแทรก และตรวจว่าทุกขั้นทำงานจริง',
+    deeper: {
+      lead: 'ครึ่งนี้ตามไฟล์เสียงไปทั้งหกขั้น บอกทุกโมเดลที่ใช้ และเล่าการตัดสินใจสี่ครั้งที่สัญชาตญาณแรกพาไปผิดทาง',
+      builtWith: 'FastAPI · pyannote · faster-whisper · Asteroid · WeSpeaker · DeepSeek-V3 · Docker',
+      terms: [
+        {term: 'Diarization', plain: 'การหาว่าใครกำลังพูด และพูดตอนไหน'},
+        {term: 'Overlap', plain: 'ช่วงที่สองคนพูดพร้อมกัน'},
+        {term: 'Whisper', plain: 'โมเดล AI สำเร็จรูปที่แปลงเสียงพูดเป็นข้อความ'},
+        {term: 'Segment', plain: 'ช่วงสั้นๆ ของไฟล์เสียงที่มีจุดเริ่มและจุดจบ'},
+        {term: 'Confidence score', plain: 'ในที่นี้คือเสียงชัดแค่ไหน ไม่ได้บอกว่าคำที่ถอดมาถูกไหม'},
+        {term: 'LLM', plain: 'AI ที่ทำงานกับข้อความ ในที่นี้ใช้แก้คำสะกดอย่างเดียว'}
+      ]
+    },
+    nextLead: 'ข้อแรกสำคัญที่สุด เพราะข้อที่เหลือต้องมีคะแนนก่อนถึงจะทำต่อได้',
+    next: [
+      {title: 'วัดผลกับประชุมภาษาไทยจริง', why: 'ยังไม่มีใครรู้ว่ามันถอดคำผิดกี่คำ หรือติดป้ายคนพูดผิดกี่ครั้ง'},
+      {title: 'เทียบผลแบบมีและไม่มีเส้นทางแยกเสียงซ้อน', why: 'ตอนนี้มันทำงานแล้ว แต่ยังไม่ได้วัดว่าช่วยได้แค่ไหน'},
+      {title: 'เอาคะแนนความชัดไปเทียบกับจุดที่ผิดจริง', why: 'ตอนนี้บอกได้แค่ว่าเสียงฟังง่ายไหม จะมีประโยชน์กว่ามากถ้าคะแนนต่ำชี้ไปที่คำผิดได้จริง'},
+      {title: 'เปิดตัวทดลองให้ใครก็ลองได้', why: 'ตัวที่โฮสต์ไว้ปิดอยู่ คนที่เข้ามาดูจึงต้องเชื่อหน้านี้อย่างเดียว'}
+    ]
   }
 })
 
@@ -113,27 +215,23 @@ const screens = import.meta.glob<string>('~/assets/ui/meeting-transcription/*.{p
 </script>
 
 <template>
-  <div class="py-12 lg:py-24 text-ink">
+  <div class="pt-24 pb-12 lg:pb-24 text-ink">
     <SectionProgress/>
 
-    <div class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto" :data-flow-section="copy.sections.system">
-      <section v-reveal="{ y: 40 }" class="bg-surface rounded-lg border border-line-soft p-6 md:p-8 shadow-sm">
-        <p class="text-sm font-semibold text-accent mb-3">
-          {{ copy.stack }}
-        </p>
-        <h1 class="text-3xl md:text-4xl font-bold text-ink mb-6">
+    <div class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+      <header v-reveal="{ y: 40 }">
+        <h1 class="text-3xl md:text-4xl font-bold text-ink mb-4">
           {{ copy.heroTitle }}
         </h1>
-        <p class="text-ink-2 leading-relaxed mb-4">
+        <p class="text-lg text-ink-2 leading-relaxed max-w-3xl">
           {{ copy.heroLead }}
         </p>
-        <p class="text-ink-muted text-sm leading-relaxed">
-          {{ copy.heroNote }}
-        </p>
-      </section>
+      </header>
 
-      <TranscriptionScene class="mt-6"/>
-      <SystemScreens class="mt-8" :files="screens" slug="meeting-transcription"/>
+      <ProjectStory :story="story">
+        <TranscriptionScene/>
+        <SystemScreens :files="screens" slug="meeting-transcription"/>
+      </ProjectStory>
     </div>
 
     <section class="mt-14" :data-flow-section="copy.sections.pipeline">
@@ -191,33 +289,10 @@ const screens = import.meta.glob<string>('~/assets/ui/meeting-transcription/*.{p
       <EngineeringCalls/>
     </section>
 
-    <section class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mt-16" :data-flow-section="copy.sections.built">
-      <h2 v-reveal:words="{ each: 0.07 }" class="text-2xl md:text-3xl font-semibold mb-8">
-        {{ copy.builtTitle }}
-      </h2>
+    <div class="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+      <p v-reveal="{ y: 20 }" class="text-sm text-ink-dim mt-8">{{ copy.hosted }}</p>
 
-      <div v-reveal:stagger="{ each: 0.14, y: 32 }" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <article class="rounded-lg bg-surface-sunken p-6">
-          <h3 class="text-xl font-semibold mb-4">{{ copy.builtA }}</h3>
-          <ul class="space-y-3 text-ink-2 leading-relaxed">
-            <li v-for="item in copy.builtAItems" :key="item">{{ item }}</li>
-          </ul>
-        </article>
-
-        <article class="rounded-lg bg-surface-sunken p-6">
-          <h3 class="text-xl font-semibold mb-4">{{ copy.builtB }}</h3>
-          <ul class="space-y-3 text-ink-2 leading-relaxed">
-            <li v-for="item in copy.builtBItems" :key="item">{{ item }}</li>
-          </ul>
-        </article>
-      </div>
-
-      <p v-reveal="{ y: 20 }" class="text-sm text-ink-dim mt-8">
-        {{ copy.liveOn }}
-        <a class="text-accent hover:underline"
-           href="https://huggingface.co/spaces/sivakorn-su/project-voice-diarzation"
-           rel="noopener noreferrer" target="_blank">sivakorn-su/project-voice-diarzation</a>. {{ copy.licence }}
-      </p>
-    </section>
+      <NextSteps :lead="story.nextLead" :steps="story.next"/>
+    </div>
   </div>
 </template>

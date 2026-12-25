@@ -133,6 +133,8 @@ onBeforeUnmount(() => {
 
 .ss__panes {
   display: grid;
+  /* long sample lines scroll inside their own box instead of widening the card */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 

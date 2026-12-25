@@ -15,7 +15,8 @@ import CountUp from '~/components/ProjectDetail/CountUp.vue'
 type Stat = { value: number; label: string; prefix?: string; suffix?: string; decimals?: number }
 
 const props = defineProps<{
-  kicker: string[]
+  /** technology names; leave out where the page introduces them later */
+  kicker?: string[]
   title: string
   variant: 'graph' | 'road'
   stats?: Stat[]
@@ -136,7 +137,7 @@ onBeforeUnmount(() => {
   <section ref="root" class="ph">
     <div class="ph__grid">
       <div class="ph__text">
-        <p v-reveal:stagger="{ each: 0.06, y: 12, clear: true }" class="ph__kicker">
+        <p v-if="kicker?.length" v-reveal:stagger="{ each: 0.06, y: 12, clear: true }" class="ph__kicker">
           <span v-for="k in kicker" :key="k" class="ph__chip">{{ k }}</span>
         </p>
         <h1 v-reveal:words="{ each: 0.06 }" class="ph__title">{{ title }}</h1>

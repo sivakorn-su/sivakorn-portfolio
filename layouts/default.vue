@@ -42,7 +42,11 @@ const createSmoother = () => {
     smooth: 1.1,
     effects: true,        // enables data-speed / data-lag parallax
     smoothTouch: 0,
-    normalizeScroll: false
+    normalizeScroll: false,
+    // by default anything focused off screen is scrolled to the centre. A section
+    // with tabindex -1 is only ever focused by a link that has already scrolled
+    // to it (see useJumpTo), so leave those where they are
+    onFocusIn: (_self: ScrollSmoother, e: Event) => !(e.target as HTMLElement).matches?.('section[tabindex="-1"]')
   });
 };
 
