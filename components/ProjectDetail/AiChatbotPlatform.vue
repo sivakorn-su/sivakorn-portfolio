@@ -12,6 +12,8 @@
           {{ copy.heroLead }}
         </p>
       </section>
+
+      <ChatbotScene class="mt-6"/>
     </div>
 
     <section :data-flow-section="copy.sections.grounded" class="mt-14">
@@ -87,6 +89,7 @@
 
 <script lang="ts" setup>
 import SectionProgress from '~/components/SectionProgress.vue'
+import ChatbotScene from '~/components/ProjectDetail/ChatbotScene.vue'
 import SystemFlow from '~/components/ProjectDetail/SystemFlow.vue'
 import TokenStream from '~/components/ProjectDetail/TokenStream.vue'
 import QuestionPath from '~/components/ProjectDetail/QuestionPath.vue'

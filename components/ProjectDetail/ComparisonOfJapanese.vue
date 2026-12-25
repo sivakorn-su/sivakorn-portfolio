@@ -4,6 +4,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import {Autoplay, EffectCards, Pagination} from 'swiper/modules';
 
+import JapaneseScene from '~/components/ProjectDetail/JapaneseScene.vue';
 import DtwAlignment from '~/components/ProjectDetail/DtwAlignment.vue';
 import WorkflowDiagram from '~/components/ProjectDetail/WorkflowDiagram.vue';
 import SpeechPipeline from '~/components/ProjectDetail/SpeechPipeline.vue';
@@ -40,6 +41,8 @@ const userDashboardImages = [
         <span aria-hidden="true" class="heading-emoji flex items-center justify-center">🎌</span>
         <span>Comparison of Japanese Sounds Using Dynamic Time Warping</span>
       </h1>
+
+      <JapaneseScene class="mb-8"/>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Project Purpose -->

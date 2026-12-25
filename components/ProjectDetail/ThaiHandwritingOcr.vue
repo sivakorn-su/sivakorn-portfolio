@@ -2,6 +2,7 @@
 import {computed} from 'vue'
 import SectionProgress from '~/components/SectionProgress.vue'
 import JourneyPath from '~/components/JourneyPath.vue'
+import OcrScene from '~/components/ProjectDetail/OcrScene.vue'
 import LoraAnatomy from '~/components/ProjectDetail/LoraAnatomy.vue'
 import HowItWasTrained from '~/components/ProjectDetail/HowItWasTrained.vue'
 import PromptContract from '~/components/ProjectDetail/PromptContract.vue'
@@ -119,6 +120,8 @@ const copy = tm({
           {{ copy.heroNote }}
         </p>
       </section>
+
+      <OcrScene class="mt-6"/>
     </div>
 
     <section class="mt-14" :data-flow-section="copy.sections.pipeline">

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import WeatherReportScene from '~/components/ProjectDetail/WeatherReportScene.vue';
 </script>
 
 <template>
@@ -10,6 +11,8 @@
       <h1 v-reveal="{ y: 26 }" class="text-3xl font-bold text-accent mb-8">
         <span class="heading-emoji">🌦️</span> Weather Report (Project with BLCP Co.Ltd)
       </h1>
+
+      <WeatherReportScene class="mb-8"/>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Why develop application -->

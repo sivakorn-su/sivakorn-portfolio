@@ -7,6 +7,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 // Import required Swiper modules
 import {Autoplay, EffectCards, Pagination} from 'swiper/modules';
+import MeetingRoomScene from '~/components/ProjectDetail/MeetingRoomScene.vue';
 
 // Define props and data if needed
 const swiperModules = [Pagination, EffectCards, Autoplay];
@@ -38,6 +39,7 @@ const userDashboardImages = [
       <h1 v-reveal="{ y: 26 }" class="text-3xl font-bold text-accent mb-8">
         <span aria-hidden="true" class="heading-emoji">🏢</span> Meeting Room Booking System
       </h1>
+      <MeetingRoomScene class="mb-8"/>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <!-- Left Column: Why develop application -->
         <div v-reveal="{ y: 40 }" class="bg-surface p-6 rounded-lg shadow-md">
