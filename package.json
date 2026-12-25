@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.0",
-    "@nuxt/content": "^3.0.1",
     "@nuxt/ui": "^2.21.0",
     "@nuxt/ui-pro": "^1.7.0",
     "@nuxtjs/tailwindcss": "^6.13.1",
@@ -30,5 +29,10 @@
   },
   "devDependencies": {
     "daisyui": "^4.12.23"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.0.2"
+    }
   }
 }
